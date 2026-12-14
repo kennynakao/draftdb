@@ -2,560 +2,649 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DraftDB — The Model The Draft Runs On</title>
-<meta name="description" content="Draft projection built on 20 seasons of outcomes: 4-season VORP tiers, calibrated hit rates, purpose-built for front-office decisions.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Pixel&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Fragment+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Replay seven NBA drafts pick by pick. See who each team chose, who DraftDB picked instead, and how the players performed.">
+<title>The NBA redraft — DraftDB</title>
+<link rel="stylesheet" href="css/shell.css">
 <link rel="stylesheet" href="css/home.css">
+<script src="js/shell.js" defer></script>
+<script src="js/archive.js" defer></script>
+<script src="js/home.js" defer></script>
 </head>
 <body>
-
-<!-- ===== shared: announcement + nav ===== -->
-<div class="announce" role="region" aria-label="Announcement">
-  <span class="chip">Announcement</span>
-  <span class="announce__text">DraftDB 2026 class projections are live.</span>
-  <a class="announce__link" href="index.html#model">View methodology &#8599;</a>
+<!--HEADER-->
+<header class="db-bar" id="top">
+<a href="#main" class="db-skip">Skip to content</a><div class="db-wrap">
+<a class="db-brand" href="index.html" aria-label="DraftDB home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ff5729"/><g transform="rotate(34 20 20)" stroke="#101b2b" fill="none" stroke-width="2.3"><circle cx="20" cy="20" r="18.7"/><path d="M1.5 20h37M20 1.4v37.2M6 7.6C16 12 16 28 6 32.4M34 7.6C24 12 24 28 34 32.4"/></g></svg>DraftDB</a>
+<nav class="db-nav" id="db-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a>
+<a href="teams/index.html">Teams</a>
+<a href="compare.html">Compare</a>
+<a href="runs.html">Results</a>
+<a href="lab.html">Research</a></nav>
+<button type="button" class="db-learn" aria-haspopup="dialog" data-help="guide"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 5Q6 2 1.5 4v12q4-2 8.5.5Q14 14 18.5 16V4Q14 2 10 5v11.5"/></svg>Field guide</button>
+<button class="db-menu" type="button" aria-controls="db-nav" aria-expanded="false">Menu</button></div></header>
+<!--/HEADER-->
+<main class="dd-main" id="main">
+<section class="dd-hero dd-width" aria-labelledby="hero-title">
+<div class="dd-intro">
+<h1 id="hero-title">The NBA <em>redraft</em></h1>
+<p>Who could your team have taken instead? Revisit every pick from 2019 to 2025 and compare the players’ first years in the league.</p>
+<div class="dd-actions"><a class="dd-primary" href="teams/index.html">Find your team <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 10H18M11.5 3.5 18 10l-6.5 6.5"/></svg></span></a>
+<button type="button" class="dd-how" data-help="replay" aria-haspopup="dialog">How the replay works</button></div>
 </div>
-
-<header class="nav" id="top">
-  <div class="nav__inner">
-    <a class="nav__logo" href="index.html" aria-label="DraftDB home">
-      <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false">
-        <!-- 4-cell pixel mark: two solid squares + two stepped quarter cells -->
-        <rect x="2" y="2" width="16" height="16" fill="#fff"/>
-        <path d="M22 2h10v4h4v4h2v8H22z" fill="#fff"/>
-        <path d="M2 22h16v16h-8v-2H6v-4H4v-4H2z" fill="#fff"/>
-        <rect x="22" y="22" width="16" height="16" fill="#fff"/>
-        <rect x="18" y="18" width="4" height="4" fill="#a855f7"/>
-      </svg>
-      <span class="wordmark">DraftDB</span>
-    </a>
-    <nav class="nav__links" aria-label="Primary">
-      <a href="index.html#model">Model</a>
-      <a href="index.html#backtests">Backtests</a>
-      <a href="runs.html">Runs</a>
-      <a href="compare.html">Compare</a>
-      <a href="index.html#use-cases">Use Cases</a>
-      <a href="teams/index.html">Teams</a>
-      <a href="index.html#docs">Documentation</a>
-    </nav>
-    <button class="nav__menu-btn" type="button" aria-controls="primary-links" aria-expanded="false"><span class="m">Menu</span><span class="x">Close</span></button>
-    <!-- nav auth (Log In / Sign Up) removed 2026-09-29 -->
-  </div>
-</header>
-
-<main id="main">
-
-  <!-- ============ 6.3 HERO ============ -->
-  <section class="hero" aria-label="Intro">
-    <div class="hero__inner">
-      <div class="hero__copy">
-        <a class="link-arrow hero__kicker" href="compare.html">Player comparison now live: 2026 class, combine, and NCAA splits <span class="arr">&rarr;</span></a>
-        <h1 class="h-hero hero__title" data-decode data-decode-delay="120">The Model The Draft Runs On.</h1>
-        <p class="lead hero__lead hero__lead--1">Draft projection built on 20 seasons of outcomes: 4-season VORP tiers, calibrated hit rates, and purpose-built for front-office decisions.</p>
-        <p class="lead hero__lead hero__lead--2">Build draft boards, trade-value models, player comparisons, and scouting memos.</p>
-        <div class="btn-group hero__cta">
-          <a class="btn btn--primary" href="#contact">Talk to us</a>
-        </div>
-      </div>
-      <div class="hero__canvas-wrap" aria-hidden="true">
-        <canvas class="dendrite hero__canvas" data-dendrite data-markers="2" data-x="0.56" data-trunk-width="4" data-density="0.75" data-growth="6000" width="920" height="500"></canvas>
-      </div>
-    </div>
-    <span class="accent-line hero__line" aria-hidden="true"></span>
-  </section>
-
-  <!-- ============ 6.4 RAISED LINE ============ -->
-  <!-- logo ticker/marquee archived to /archive/ticker-marquee.html and removed -->
-
-
-  <section class="raised reveal">
-    <div class="raised__title"><span class="sq" aria-hidden="true"></span><span>20 Seasons Modeled</span><span class="sq" aria-hidden="true"></span></div>
-    <div class="divider-list raised__list">
-      <span>Trained 2000&ndash;2019</span>
-      <span>Holdout 2020&ndash;2022</span>
-      <span>4-Season VORP Tiers</span>
-      <span class="muted">and more</span>
-    </div>
-  </section>
-
-  <!-- ============ 6.5 STATS ROW ============ -->
-  <section class="stats frame" aria-label="Key numbers">
-    <div class="container">
-      <div class="stats__row grid-4 grid--lines">
-        <div class="stat corner-tl corner-bl">
-          <div class="stat__value" data-roll data-roll-trigger="manual">71.4%</div>
-          <div class="stat__label">Tier-1 Hit Rate (Holdout)</div>
-        </div>
-        <div class="stat corner-tl corner-bl">
-          <div class="stat__value" data-roll data-roll-trigger="manual">88%</div>
-          <div class="stat__label">Lottery Tier Precision</div>
-        </div>
-        <div class="stat stat--right corner-tr corner-br">
-          <div class="stat__value" data-roll data-roll-trigger="manual">&gt;2.1x</div>
-          <div class="stat__label">Lift vs Consensus Boards</div>
-        </div>
-        <div class="stat stat--right corner-tr corner-br">
-          <div class="stat__value" data-roll data-roll-trigger="manual">1.2K</div>
-          <div class="stat__label">Prospects Scored</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 6.6 USE CASES ============ -->
-  <section class="usecases" id="use-cases">
-    <div class="usecases__head">
-      <div class="container reveal">
-        <div class="eyebrow">// Use Cases //</div>
-        <h2 class="h2 usecases__title">What Front Offices Are<br> Building With DraftDB</h2>
-      </div>
-    </div>
-    <div class="usecases__body frame">
-      <div class="container usecases__grid">
-        <div class="acc usecases__acc reveal" data-accordion aria-label="Use cases">
-          <div class="acc__item is-active">
-            <button class="acc__head" type="button"><span><span class="acc__num">01</span>Draft Boards</span></button>
-            <div class="acc__body"><div><div class="acc__content">Build in-house boards. With your priors, for your roster.</div></div></div>
-          </div>
-          <div class="acc__item">
-            <button class="acc__head" type="button"><span><span class="acc__num">02</span>Player Comparison</span></button>
-            <div class="acc__body"><div><div class="acc__content">Side-by-side radar, rates and model verdicts for any two prospects.</div></div></div>
-          </div>
-          <div class="acc__item">
-            <button class="acc__head" type="button"><span><span class="acc__num">03</span>Trade Value</span></button>
-            <div class="acc__body"><div><div class="acc__content">Price picks and players on the same 4-season value scale.</div></div></div>
-          </div>
-          <div class="acc__item">
-            <button class="acc__head" type="button"><span><span class="acc__num">04</span>Scouting Memos</span></button>
-            <div class="acc__body"><div><div class="acc__content">Generate memos grounded in the model's feature attributions.</div></div></div>
-          </div>
-          <div class="acc__item">
-            <button class="acc__head" type="button"><span><span class="acc__num">05</span>Cap Planning</span></button>
-            <div class="acc__body"><div><div class="acc__content">Project roster value against the cap three seasons out.</div></div></div>
-          </div>
-        </div>
-        <aside class="usecases__side reveal-stagger">
-          <div class="usecases__side-head">
-            <h3 class="h3">Own Your Draft Model. No Consensus Bias. No Data Leaving Your Building.</h3>
-          </div>
-          <div class="usecases__row">
-            <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 14 14" fill="#000"><rect x="1" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/><rect x="5" y="4" width="2" height="2"/><rect x="7" y="6" width="2" height="2"/><rect x="9" y="4" width="2" height="2"/><rect x="11" y="2" width="2" height="2"/><rect x="5" y="9" width="2" height="2"/><rect x="7" y="11" width="6" height="2"/></svg></span>
-            <p>VORP-tier labels project 4-season value better than raw box scores.</p>
-          </div>
-          <div class="usecases__row">
-            <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 14 14" fill="#000"><rect x="1" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/><rect x="5" y="4" width="2" height="2"/><rect x="7" y="6" width="2" height="2"/><rect x="9" y="4" width="2" height="2"/><rect x="11" y="2" width="2" height="2"/><rect x="5" y="9" width="2" height="2"/><rect x="7" y="11" width="6" height="2"/></svg></span>
-            <p>Season-by-season versioning recalls what the board said at any point in the cycle.</p>
-          </div>
-          <div class="usecases__row">
-            <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 14 14" fill="#000"><rect x="1" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/><rect x="5" y="4" width="2" height="2"/><rect x="7" y="6" width="2" height="2"/><rect x="9" y="4" width="2" height="2"/><rect x="11" y="2" width="2" height="2"/><rect x="5" y="9" width="2" height="2"/><rect x="7" y="11" width="6" height="2"/></svg></span>
-            <p>Entity resolution across NCAA, G League, and international logs prevents duplicate prospect records.</p>
-          </div>
-        </aside>
-      </div>
-    </div>
-    <div class="usecases__tail"></div>
-  </section>
-
-  <!-- ============ 6.7 WHITE: CONSENSUS ISN'T ALWAYS VALUE ============ -->
-  <span class="accent-line accent-line--notch" aria-hidden="true"></span>
-  <section class="why section--light" id="why">
-    <div class="why__inner wrap-edge">
-      <div class="why__copy reveal">
-        <h2 class="h2 why__title">Consensus Isn't Always Value.</h2>
-        <p class="why__p">Mock drafts often rank what's popular and not what's productive.</p>
-        <p class="why__p">DraftDB connects college production, athletic testing, and age curves into a structured projection, and delivers the exact tier a prospect is likely to reach.</p>
-        <p class="why__p">Outcome-first, age-aware, era-adjusted, calibrated recall.</p>
-      </div>
-      <div class="why__table reveal">
-        <table class="cmp">
-          <thead>
-            <tr>
-              <th class="cmp__h cmp__h--black" scope="col">Without a Model</th>
-              <th class="cmp__h cmp__h--accent" scope="col">With DraftDB</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>Rank by hype &ne; rank by value</td><td>Make picks with calibrated 4-season value tiers.</td></tr>
-            <tr><td>Missed relationships between age, usage, and efficiency</td><td>Get a complete structured view of every prospect.</td></tr>
-            <tr><td>Lost context: combine, injuries, role changes across seasons</td><td>Personalize boards powered by what your scouts have already graded.</td></tr>
-            <tr><td>Juggling spreadsheets, clip tools, and mock aggregators across pipelines</td><td>One unified layer combining production, athleticism, and outcomes.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-  <span class="accent-line accent-line--notch" aria-hidden="true"></span>
-
-  <!-- ============ 6.8 FEATURES 2x2 ============ -->
-  <section class="features" id="features">
-    <div class="features__head reveal">
-      <h2 class="h2 h2--lg t-center">Everything You Need To<br> Draft With Confidence</h2>
-    </div>
-    <div class="features__band frame">
-      <div class="container features__grid">
-        <!-- 1 -->
-        <div class="feat feat--1 reveal">
-          <h3 class="h3 feat__title">High Hit<br> Rate</h3>
-          <p class="feat__p">Learn how we lead on 2020&ndash;2022 holdout classes, lottery through second round.</p>
-          <div class="stripes" aria-label="71.4% hit rate">
-            <div class="stripes__inner">
-              <div class="stripes__num num num--88" data-roll data-roll-trigger="manual">71.4%</div>
-              <div class="stripes__label">Hit Rate</div>
-            </div>
-          </div>
-        </div>
-        <!-- 2 -->
-        <div class="feat feat--2 reveal">
-          <h3 class="h3 feat__title">Scales With<br> Your Pipeline</h3>
-          <p class="feat__p">Designed for the full cycle using tiered inputs: NCAA game logs, combine testing, and pro outcomes. Context moves fluidly between stages.</p>
-          <div class="pipe" aria-hidden="true">
-            <span class="pipe__line"></span>
-            <span class="pipe__sq pipe__sq--l"></span>
-            <span class="pipe__sq pipe__sq--r"></span>
-            <div class="pipe__box">
-              <div class="pipe__label">NCAA -&gt; Combine -&gt; Pro</div>
-              <div class="pipe__nodes">
-                <div class="pipe__node"><span class="pipe__diamond"></span><span class="pipe__text">Production</span></div>
-                <div class="pipe__node"><span class="pipe__diamond"></span><span class="pipe__text">Athleticism</span></div>
-                <div class="pipe__node pipe__node--fill"><span class="pipe__diamond"></span><span class="pipe__text">Projection</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="features__gap"></div>
-    <div class="features__band frame">
-      <div class="container features__grid">
-        <!-- 3 -->
-        <div class="feat feat--3 reveal">
-          <h3 class="h3 feat__title">Track<br> Everything</h3>
-          <p class="feat__p">Assemble context from box scores, tracking data, medicals, interviews. Remember scout grades while projecting.</p>
-          <div class="pill-row feat__chips">
-            <span class="chip chip--outline chip--lg">Data</span>
-            <span class="chip chip--outline chip--lg">Film</span>
-            <span class="chip chip--outline chip--lg">Grades</span>
-          </div>
-        </div>
-        <!-- 4 -->
-        <div class="feat feat--4 reveal">
-          <h3 class="h3 feat__title">Built For<br> Draft Night</h3>
-          <p class="feat__p feat__p--wide">Built for live draft rooms &mdash; so you can re-rank the board in real time as picks come off.</p>
-          <div class="latency-num pixel">&lt; 200ms</div>
-          <div class="latency" aria-hidden="true">
-            <div class="lat lat--accent"><span></span></div>
-            <div class="lat lat--white"><span></span></div>
-            <div class="lat lat--yellow"><span></span></div>
-            <div class="lat lat--white2"><span></span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 6.9 CHART SECTION ============ -->
-  <span class="accent-line" aria-hidden="true"></span>
-  <section class="chart-sec">
-    <div class="chart-sec__inner wrap-edge">
-      <div class="chart-sec__copy reveal">
-        <h2 class="h2">Consensus Degradation As A<br> Bottleneck</h2>
-        <ul class="bullets">
-          <li>Mock drafts hit a hard ceiling once you leave the top five</li>
-          <li>Consensus boards are static by design, cannot adapt to your roster</li>
-          <li>Current stacks are stitched spreadsheets, clip tools, and gut feel; hard to maintain, harder to audit</li>
-        </ul>
-      </div>
-      <div class="chart-card reveal" id="chart-card">
-        <div class="chart-card__head">Hit rate vs pick number</div>
-        <div class="chart-card__body">
-          <svg class="chart" id="hitchart" viewBox="0 0 600 385" role="img" aria-label="Line chart: DraftDB hit rate stays at 71.4% by pick 60 while consensus falls to 49% and team boards to 38%."></svg>
-        </div>
-        <div class="chart-card__legend">
-          <span><i class="lg lg--accent"></i>DraftDB</span>
-          <span><i class="lg lg--white"></i>Consensus</span>
-          <span><i class="lg lg--yellow"></i>Team Boards</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 6.10 ORANGE BLOCK + TREE ============ -->
-  <section class="native frame">
-    <div class="container native__grid">
-      <div class="native__tree" aria-hidden="true">
-        <canvas class="dendrite native__canvas" data-dendrite data-markers="2" data-x="0.5" data-trunk-width="4" data-density="0.8" data-growth="1200" width="300" height="400"></canvas>
-      </div>
-      <div class="native__copy reveal">
-        <h2 class="h2 h2--md">Outcome Native Draft<br> Infrastructure For<br> Front Offices</h2>
-        <div class="orange-block native__block">Purpose-Built To Deliver Calibrated Tiers &amp; Observability Into Why Prospects Hit Or Miss.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 6.11 HEXAGON STATS ============ -->
-  <section class="hexband" aria-label="DraftDB by the numbers">
-    <span class="hexband__dot hexband__dot--tl" aria-hidden="true"></span>
-    <span class="hexband__dot hexband__dot--tr" aria-hidden="true"></span>
-    <span class="hexband__dot hexband__dot--bl" aria-hidden="true"></span>
-    <span class="hexband__dot hexband__dot--br" aria-hidden="true"></span>
-    <div class="hexband__hex" aria-hidden="true">
-      <svg class="hexes" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid meet">
-        <g class="hexes__g" id="hexes"></g>
-      </svg>
-    </div>
-    <div class="hexband__logo" aria-hidden="true">
-      <svg viewBox="0 0 40 40" width="160" height="160">
-        <rect x="2" y="2" width="16" height="16" fill="#fff"/>
-        <path d="M22 2h10v4h4v4h2v8H22z" fill="#fff"/>
-        <path d="M2 22h16v16h-8v-2H6v-4H4v-4H2z" fill="#fff"/>
-        <rect x="22" y="22" width="16" height="16" fill="#fff"/>
-      </svg>
-    </div>
-    <div class="callout callout--tl reveal">
-      <span class="callout__mark" aria-hidden="true"></span>
-      <div class="callout__label">Seasons modeled</div>
-      <div class="callout__value">20+</div>
-    </div>
-    <div class="callout callout--bl reveal">
-      <span class="callout__mark" aria-hidden="true"></span>
-      <div class="callout__label">Tier accuracy</div>
-      <div class="callout__value">71%</div>
-    </div>
-    <div class="callout callout--tr callout--right reveal">
-      <span class="callout__mark" aria-hidden="true"></span>
-      <div class="callout__label">Prospects scored</div>
-      <div class="callout__value">1.2K</div>
-    </div>
-    <div class="callout callout--br callout--right reveal">
-      <span class="callout__mark" aria-hidden="true"></span>
-      <div class="callout__label">Trusted by</div>
-      <div class="callout__value">30 front offices</div>
-    </div>
-  </section>
-  <span class="accent-line" aria-hidden="true"></span>
-
-  <!-- ============ 6.12 MODEL OVERVIEW ============ -->
-  <section class="model" id="model">
-    <div class="container">
-      <h2 class="h2 h2--lg t-center reveal">Model Overview</h2>
-
-      <!-- Box 1: orchestration -->
-      <div class="orch reveal">
-        <div class="orch__title">Orchestration around the projection core</div>
-        <div class="orch__flow">
-          <div class="node node--user">User</div>
-          <svg class="farrow" viewBox="0 0 40 12" aria-hidden="true"><line x1="0" y1="6" x2="32" y2="6"/><path d="M30 1.5 35 6l-5 4.5" fill="none"/></svg>
-          <div class="node node--req">
-            <div class="node__t">Request Understanding</div>
-            <div class="node__d">routing &middot; entity extraction &middot; query rewrite &middot; era flags</div>
-          </div>
-          <svg class="farrow" viewBox="0 0 40 12" aria-hidden="true"><line x1="0" y1="6" x2="32" y2="6"/><path d="M30 1.5 35 6l-5 4.5" fill="none"/></svg>
-          <div class="node node--orch">
-            <div class="node__t">Projection Orchestrator</div>
-            <div class="node__d">tier reads / writes</div>
-          </div>
-          <svg class="farrow" viewBox="0 0 40 12" aria-hidden="true"><line x1="0" y1="6" x2="32" y2="6"/><path d="M30 1.5 35 6l-5 4.5" fill="none"/></svg>
-          <div class="orch__stack">
-            <div class="node node--dash"><div class="node__t">Play-by-play (Plugin)</div><div class="node__d">tracking + lineups + on/off</div></div>
-            <div class="node node--dash"><div class="node__t">Connectors (Plugin)</div><div class="node__d">40+ sources: NCAA, G League, EuroLeague</div></div>
-            <div class="node node--dash"><div class="node__t">Filters (Plugin)</div><div class="node__d">age / role / era</div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="darrow-row darrow-row--single" aria-hidden="true">
-        <svg class="darrow" viewBox="0 0 12 40"><line x1="6" y1="0" x2="6" y2="32"/><path d="M1.5 30 6 35l4.5-5" fill="none"/></svg>
-      </div>
-
-      <!-- Box 2: the core -->
-      <div class="core reveal">
-        <div class="core__title">The Projection Core</div>
-        <div class="core__sub">Extremely fast, era-adjusted, and built on 20 seasons of outcomes</div>
-
-        <div class="ns">
-          <div class="ns__title"><span class="ns__k">CLASS</span> &mdash; draft-year isolation, auto-recalibrated</div>
-          <div class="ns__nodes">
-            <div class="ns__node">
-              <div class="ns__t">Feature Node</div>
-              <div class="ns__d">box scores &rarr; rates + age curves</div>
-            </div>
-            <div class="ns__node">
-              <div class="ns__t">Model Node</div>
-              <div class="ns__d">reads features &rarr; gradient-boosted tiers</div>
-            </div>
-            <div class="ns__node">
-              <div class="ns__t">Reader Node</div>
-              <div class="ns__d">queries &rarr; tiers + pending games = strongly consistent</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="darrow-row darrow-row--three" aria-hidden="true">
-          <svg class="darrow" viewBox="0 0 12 40"><line x1="6" y1="0" x2="6" y2="32"/><path d="M1.5 30 6 35l4.5-5" fill="none"/></svg>
-          <svg class="darrow" viewBox="0 0 12 40"><line x1="6" y1="0" x2="6" y2="32"/><path d="M1.5 30 6 35l4.5-5" fill="none"/></svg>
-          <svg class="darrow" viewBox="0 0 12 40"><line x1="6" y1="0" x2="6" y2="32"/><path d="M1.5 30 6 35l4.5-5" fill="none"/></svg>
-        </div>
-
-        <div class="storage">
-          <div class="storage__head">
-            <span class="storage__title">Unified Storage</span>
-            <span class="storage__meta">parquet &middot; object-storage native</span>
-          </div>
-          <div class="storage__chips">
-            <span class="chip chip--panel">class/data/logs</span>
-            <span class="chip chip--panel">class/data/combine</span>
-            <span class="chip chip--panel">class/features</span>
-            <span class="chip chip--panel">class/manifest.json</span>
-          </div>
-          <div class="storage__rule"></div>
-          <div class="label storage__label">Tiered &middot; context flows across stages on demand</div>
-          <div class="tiers">
-            <div class="tier tier--hot">
-              <div class="tier__t">Hot</div>
-              <div class="tier__d">live season</div>
-            </div>
-            <span class="tier__arrow" aria-hidden="true">&rarr;</span>
-            <div class="tier tier--warm">
-              <div class="tier__t">Warm</div>
-              <div class="tier__d">prior 3 seasons</div>
-            </div>
-            <span class="tier__arrow" aria-hidden="true">&rarr;</span>
-            <div class="tier tier--cold">
-              <div class="tier__t">Cold</div>
-              <div class="tier__d">2000&ndash;2019 archive</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <div class="dbl-line" aria-hidden="true"><span class="accent-line"></span><span class="accent-line"></span></div>
-
-  <!-- ============ 6.13 BENCHMARKS ============ -->
-  <section class="bench" id="backtests">
-    <div class="wrap-edge bench__head">
-      <div class="reveal">
-        <h2 class="h2 h2--lg">State Of The Art On<br> Holdout Classes</h2>
-        <p class="bench__sub">DraftDB outperforms consensus boards on five of six 2020&ndash;2022 holdout categories. Last updated: August 2026</p>
-      </div>
-      <div class="bench__scores reveal-stagger">
-        <div class="score"><div class="score__l">2022 class</div><div class="score__v t-accent" data-roll data-roll-trigger="manual">74.1%</div></div>
-        <div class="score"><div class="score__l">2021 class</div><div class="score__v" data-roll data-roll-trigger="manual">70.2%</div></div>
-        <div class="score"><div class="score__l">2020 class</div><div class="score__v" data-roll data-roll-trigger="manual">69.8%</div></div>
-      </div>
-    </div>
-    <div class="wrap-edge">
-      <div class="bench__hint label" aria-hidden="true">&larr; scroll &rarr;</div>
-      <div class="table-wrap bench__wrap">
-        <table class="btable" id="btable">
-          <thead>
-            <tr>
-              <th scope="col" class="btable__cat">Category</th>
-              <th scope="col" class="btable__us">DraftDB</th>
-              <th scope="col">Consensus</th>
-              <th scope="col">Mock Aggregator</th>
-              <th scope="col">Team Boards</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td class="btable__cat">Lottery (1&ndash;14)</td><td class="btable__us" data-v="88.00">88.00</td><td data-v="71.40">71.40</td><td data-v="74.10">74.10</td><td data-v="76.20">76.20</td></tr>
-            <tr><td class="btable__cat">Mid-First (15&ndash;30)</td><td class="btable__us" data-v="72.50">72.50</td><td data-v="48.30">48.30</td><td data-v="51.10">51.10</td><td data-v="55.60">55.60</td></tr>
-            <tr><td class="btable__cat">Second Round</td><td class="btable__us" data-v="61.20">61.20</td><td data-v="22.40">22.40</td><td data-v="25.70">25.70</td><td data-v="31.80">31.80</td></tr>
-            <tr><td class="btable__cat">Bust Avoidance</td><td class="btable__us" data-v="83.40">83.40</td><td data-v="58.10">58.10</td><td data-v="60.30">60.30</td><td data-v="64.90">64.90</td></tr>
-            <tr><td class="btable__cat">Star Identification</td><td class="btable__us" data-v="76.90">76.90</td><td data-v="52.20">52.20</td><td data-v="54.80">54.80</td><td data-v="58.70">58.70</td></tr>
-            <tr><td class="btable__cat">Multi-Season Stability</td><td class="btable__us" data-v="79.10">79.10</td><td data-v="44.60">44.60</td><td data-v="47.30">47.30</td><td data-v="50.20">50.20</td></tr>
-            <tr class="btable__overall"><td class="btable__cat">Overall Score</td><td class="btable__us" data-v="71.40">71.40</td><td data-v="49.50">49.50</td><td data-v="52.20">52.20</td><td data-v="56.20">56.20</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- pricing section removed 2026-09-05 -->
-
-
-  <!-- ============ 6.15 FAQ ============ -->
-  <div id="docs">
-  <!-- FAQ section removed 2026-09-29; empty #docs kept as the Documentation nav anchor -->
-  </div>
-  <div class="dbl-line" aria-hidden="true"><span class="accent-line"></span><span class="accent-line"></span></div>
-
+<figure class="dd-poster" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 350" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<clipPath id="i-panel"><path d="M272 -20L544 26 531 237 283 193Z"/></clipPath>
+<clipPath id="i-ball"><circle cx="0" cy="0" r="81"/></clipPath>
+<pattern id="i-print" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><circle cx="2.0" cy="2.0" r="1.12" fill="#28251f"/></pattern>
+<pattern id="i-light" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><circle cx="2.0" cy="2.0" r="0.62" fill="#28251f"/></pattern>
+<pattern id="i-hilite" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><circle cx="2.0" cy="2.0" r="0.93" fill="#f6f1e4"/></pattern>
+<pattern id="i-pepper" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><circle cx="1.5" cy="1.5" r="0.48" fill="#f6f1e4"/></pattern>
+<pattern id="i-h" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 .2H3.4" stroke="#28251f" stroke-width="1.15"/></pattern>
+<pattern id="i-d" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 .2H3" stroke="#28251f" stroke-width="1.5"/></pattern>
+<pattern id="i-rev" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 .2H3" stroke="#28251f" stroke-width="0.9"/></pattern>
+<pattern id="i-lite" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 .2H3" stroke="#f6f1e4" stroke-width="0.55"/></pattern>
+</defs>
+<path d="M4 23Q54 31 102 65Q46 34 4 23 M32 47Q70 55 100 81Q72 62 32 47 M34 19L78 31 102 46Q78 32 34 19 M90 28L118 44 123 36Z" fill="#28251f"/>
+<path d="M8 63Q72 70 118 123Q69 77 8 63 M50 77Q84 88 98 104Q75 87 50 77 M66 55L93 65 105 77Z" fill="#852636"/>
+<path d="M15 43L47 48 32 43Z M86 110Q110 123 121 143Q112 130 86 110 M96 127L114 141 111 135Z M51 10L105 31 80 19Z" fill="#28251f"/>
+<path d="M0 32L62 44 107 76 89 67Z M62 70L95 84 110 110Z" fill="url(#i-print)"/>
+<path d="M19.8 15.1l6.6 1.8L28.7 19.8Z" fill="#28251f"/>
+<ellipse cx="68.2" cy="48.3" rx="1.4" ry="0.9" fill="#28251f"/>
+<ellipse cx="41.1" cy="75.6" rx="1.3" ry="0.7" fill="#28251f"/>
+<ellipse cx="15" cy="18.2" rx="1.2" ry="0.5" fill="#852636"/>
+<path d="M39.1 37.0l5.5 0.5L46.6 39.9Z" fill="#28251f"/>
+<ellipse cx="43.5" cy="66.4" rx="1.1" ry="0.6" fill="#28251f"/>
+<ellipse cx="53.3" cy="33.1" rx="1.3" ry="0.6" fill="#852636"/>
+<ellipse cx="49.8" cy="39.3" rx="0.5" ry="0.6" fill="#28251f"/>
+<path d="M18.8 20.8l4 0.9L23.6 24.0Z" fill="#28251f"/>
+<ellipse cx="17.3" cy="65.8" rx="1" ry="1" fill="#852636"/>
+<ellipse cx="45" cy="32.8" rx="1.4" ry="0.5" fill="#28251f"/>
+<ellipse cx="50.1" cy="70.1" rx="0.5" ry="0.6" fill="#28251f"/>
+<path d="M38.5 74.8l9.7 0.9L52.6 78.3Z" fill="#28251f"/>
+<ellipse cx="84.3" cy="60.8" rx="1.2" ry="0.7" fill="#28251f"/>
+<ellipse cx="66.2" cy="38.6" rx="1" ry="0.6" fill="#28251f"/>
+<ellipse cx="63.3" cy="36.6" rx="0.6" ry="0.9" fill="#852636"/>
+<path d="M32.9 26.5l7.2 -0.3L43.3 28.2Z" fill="#28251f"/>
+<ellipse cx="83.5" cy="78.4" rx="1.2" ry="0.6" fill="#28251f"/>
+<ellipse cx="52" cy="35.4" rx="1.3" ry="0.7" fill="#852636"/>
+<ellipse cx="85" cy="85" rx="0.8" ry="0.9" fill="#28251f"/>
+<path d="M16.4 24.7l6.8 0.8L25.9 28Z" fill="#28251f"/>
+<ellipse cx="56.1" cy="35" rx="1.1" ry="0.6" fill="#852636"/>
+<ellipse cx="16.4" cy="63.7" rx="0.6" ry="0.7" fill="#28251f"/>
+<ellipse cx="23.4" cy="61" rx="1.1" ry="0.9" fill="#28251f"/>
+<path d="M64.4 86.9l7.7 -0.7L75.8 88.1Z" fill="#28251f"/>
+<path d="M272 -15L558 28 544 241 532 251 282 205Z" fill="#28251f"/>
+<path d="M546 29L554 32 541 240 534 244Z" fill="#f6f1e4"/>
+<path d="M546 28L557 32 544 240 533 246Z" fill="url(#i-d)"/>
+<path d="M550 39L545 110 M541 181L537 233" fill="none" stroke="#28251f" stroke-width="1.7"/>
+<path d="M285 193L534 235 533 246 283 201Z" fill="#f6f1e4"/>
+<path d="M287 195L538 235 533 247 282 201Z" fill="url(#i-rev)"/>
+<path d="M302 200L529 244" fill="none" stroke="#28251f" stroke-width="2"/>
+<path d="M272 -20L544 26 531 237 283 193Z" fill="#f6f1e4" stroke="#28251f" stroke-width="4"/>
+<g clip-path="url(#i-panel)">
+<path d="M265 -24H554L537 151Q489 101 371 116L261 139Z" fill="url(#i-light)"/>
+<path d="M276 189L542 238" fill="none" stroke="#28251f" stroke-width="1.5"/>
+<path d="M276 191L542 240" fill="none" stroke="#28251f" stroke-width="0.55"/>
+<path d="M506 227.4l-25.2 -4.4L468 219.7ZM438 195.8l-34.5 -5.9L386 185.7ZM323 172.7l27.3 3.6L364 180.1ZM528 220.4l-31.2 -4.7L481 212.1ZM536 231.9l-23.3 -3.6L501 224.8ZM511 216.3l31.2 4.6L558 224.4ZM486 208.7l4.9 -0.2L493 210.2ZM519 209.8l33.2 4.6L569 218.3ZM492 217.8l6.2 0.3L501 219.8ZM299 189.2l-15.3 -2.1L276 184.8ZM398 198.5l-37.8 -6.2L341 187.4ZM399 201.7l45.1 7.6L467 214.9ZM470 217.7l-6.9 -0.4L460 215.3ZM334 185.7l-22.5 -3.2L300 179.9ZM439 206l-49 -7.6L365 193ZM422 209.9l13.4 1.7L442 214.2Z" fill="#28251f"/>
+<path d="M276 149L542 203.1" fill="none" stroke="#28251f" stroke-width="1.1"/>
+<path d="M276 151L542 205.1" fill="none" stroke="#28251f" stroke-width="0.55"/>
+<path d="M403 154.8l-12 -1.6L385 151.4ZM537 184.1l-41.7 -7.4L474 171.6ZM435 177.3l46.3 9.4L505 192.4ZM357 160.5l10 1.1L372 163.0ZM329 154.8l-29.9 -4.8L284 146.3ZM298 146.5l45.8 8.3L367 160.7ZM482 166.9l-45 -8.9L414 152.4ZM300 142.9l26.6 4L340 150.3ZM357 151.5l44.5 7.4L424 164.5ZM374 140.9l13.4 2L394 145.3ZM392 145.6l-16 -1.6L368 141.5ZM389 154l-32.5 -5.9L340 144ZM379 141.9l-21.2 -3.6L347 135.8ZM393 154.8l22.6 4.0L427 161.9ZM272 130.2l33.9 5.4L323 140.3ZM271 138l47.7 8.7L343 152.5Z" fill="#28251f"/>
+<path d="M276 109L542 168.2" fill="none" stroke="#28251f" stroke-width="1.5"/>
+<path d="M276 111L542 170.2" fill="none" stroke="#28251f" stroke-width="0.55"/>
+<path d="M284 104.8l33.8 7.0L335 116.1ZM448 133.3l-34.5 -6.3L396 122.4ZM294 107l-40.6 -7.7L233 93.3ZM508 142.6l-19.3 -3.9L479 135.7ZM503 138.5l-21.3 -3.6L471 131.7ZM284 93.8l13.5 1.7L304 98.3ZM433 116.9l-10.8 -0.9L417 113.6ZM534 155.4l16.7 2.1L559 160.2ZM514 153l-40.4 -8.7L453 139.1ZM450 124.7l36.6 6.8L505 136.8ZM351 102.7l11.4 2L368 107ZM391 117.6l-21.4 -3.6L359 110.4ZM325 111.9l-24.7 -4.6L288 102.9ZM423 132.7l32.5 6L472 143.1ZM294 101l-34 -6.5L243 89.1ZM361 123.9l-9.5 -0.8L347 120.9Z" fill="#28251f"/>
+<path d="M276 69L542 133.3" fill="none" stroke="#28251f" stroke-width="1.1"/>
+<path d="M276 71L542 135.3" fill="none" stroke="#28251f" stroke-width="0.55"/>
+<path d="M384 84.1l-15.4 -3.3L361 78ZM411 81.6l14.8 3L433 87.5ZM522 111.5l-13.3 -3.2L502 105.9ZM355 59.1l-5.0 -0.4L348 56.7ZM526 124.4l9.3 1.4L540 127.3ZM370 69.7l46.5 9.5L440 86.0ZM284 59.9l-16.1 -2.4L260 54.7ZM310 49.2l26.5 6.0L350 59.0ZM468 91.4l-40.5 -9.1L407 76.1ZM281 65.2l-12.6 -2.2L262 61.2ZM467 111.2l44.3 10.1L534 127.3ZM396 83l8.8 0.7L409 85.7ZM338 80l21.3 4.1L370 87.5ZM295 67.6l8.8 1.4L308 71.1ZM276 62l-14.1 -1.7L255 57.6ZM300 56.8l-9.6 -1.5L286 52.8Z" fill="#28251f"/>
+<path d="M276 29L542 98.4" fill="none" stroke="#28251f" stroke-width="1.5"/>
+<path d="M276 31L542 100.4" fill="none" stroke="#28251f" stroke-width="0.55"/>
+<path d="M355 35.6l-21.2 -5.4L323 26.7ZM507 71.3l-17.4 -2.9L481 65.2ZM319 35.2l26.7 5.7L359 45.4ZM473 59.4l49.7 11.8L548 78.5ZM307 16.1l-44.4 -10.5L240 -1.1ZM499 60.2l-14.7 -3.6L477 53.8ZM410 44l-5.5 -0.3L402 42.1ZM526 79.2l42.5 9.5L590 95.1ZM288 18.1l42.5 9.5L352 34.1ZM327 13.3l-18.8 -4.1L299 5.3ZM408 58.4l5.4 0.7L416 60.4ZM361 38.2l7.4 0.9L372 40.6ZM438 48.3l-15.5 -2.6L415 42.6ZM457 71.2l-30.7 -6.7L411 59.2ZM278 12.5l12.2 2L296 17.3ZM454 62.4l37.8 8.8L511 76.7Z" fill="#28251f"/>
+<path d="M276 -11L542 63.5" fill="none" stroke="#28251f" stroke-width="1.1"/>
+<path d="M276 -9L542 65.5" fill="none" stroke="#28251f" stroke-width="0.55"/>
+<path d="M462 37.1l-32 -7.4L414 24.3ZM276 -15l23.3 5.1L311 -6.0ZM443 15.8l-10.2 -1.9L428 11.2ZM469 38.1l-16.7 -3.5L444 31.7ZM355 6.1l-17.4 -3.9L329 -1.3ZM363 -8.6l43.1 11.9L428 10.3ZM357 -2.3l34.0 8.7L408 12.4ZM422 23.9l-45.8 -11.6L353 4.7ZM439 16.7l9.5 2.4L453 21.3ZM270 -35.7l31.2 8.2L317 -22.3ZM526 51l-14.8 -3.6L504 44.1ZM509 28.3l26.6 6.4L549 38.9ZM422 15.9l-48.5 -13L349 -5.3ZM436 23.8l-26.1 -5.5L397 13.6ZM436 21.8l-4.9 0.1L429 20ZM274 -38.6l17.4 4.3L300 -30.9Z" fill="#28251f"/>
+<path d="M515 5L539 12 527 230 267 183 260 156 511 206Z" fill="#28251f"/>
+<path d="M529 29L520 215 282 171" fill="none" stroke="#f6f1e4" stroke-width="1.05"/>
+<path d="M534 44L530 120 M529 128L525 188 M417 197L494 211 M452 202L518 215 M442 205L505 216" fill="none" stroke="#f6f1e4" stroke-width="0.76"/>
+<path d="M338 -16L472 6 466 194 339 168Z" fill="#852636" stroke="#28251f" stroke-width="2.4"/>
+<path d="M356 10L455 29 451 167 356 148Z" fill="#f6f1e4" stroke="#28251f" stroke-width="2.2"/>
+<path d="M357 10L455 29 451 167 356 148Z" fill="url(#i-light)"/>
+<path d="M354 47L454 67 M354 49L454 69 M354 87L453 107 M354 89L453 109 M354 127L453 147 M354 129L453 149" fill="none" stroke="#28251f" stroke-width="1.15"/>
+<path d="M350 5L350 117 M465 45L462 130 M463 138L462 159 M343 134L343 43" fill="none" stroke="#f6f1e4" stroke-width="0.95"/>
+<path d="M290 -18Q360 58 316 121L486 176 491 207 282 168Z" fill="url(#i-h)"/>
+<path d="M299 102L394 152 479 176 476 207 299 173Z" fill="url(#i-d)"/>
+<path d="M392 149L474 176 471 203 412 202Z" fill="url(#i-rev)"/>
+<path d="M282 154L394 179 436 211 407 218 286 202Z" fill="#28251f"/>
+<ellipse cx="501.5" cy="44.6" rx="3" ry="4.2" fill="#28251f"/>
+<ellipse cx="500" cy="43" rx="2.8" ry="3.8" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M499 44l2 -2" fill="none" stroke="#28251f" stroke-width="1"/>
+<ellipse cx="499.5" cy="87.6" rx="3" ry="4.2" fill="#28251f"/>
+<ellipse cx="498" cy="86" rx="2.8" ry="3.8" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M497 87l2 -2" fill="none" stroke="#28251f" stroke-width="1"/>
+<ellipse cx="498.5" cy="126.6" rx="3" ry="4.2" fill="#28251f"/>
+<ellipse cx="497" cy="125" rx="2.8" ry="3.8" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M496 126l2 -2" fill="none" stroke="#28251f" stroke-width="1"/>
+<ellipse cx="495.5" cy="165.6" rx="3" ry="4.2" fill="#28251f"/>
+<ellipse cx="494" cy="164" rx="2.8" ry="3.8" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M493 165l2 -2" fill="none" stroke="#28251f" stroke-width="1"/>
+<ellipse cx="493.5" cy="198.6" rx="3" ry="4.2" fill="#28251f"/>
+<ellipse cx="492" cy="197" rx="2.8" ry="3.8" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M491 198l2 -2" fill="none" stroke="#28251f" stroke-width="1"/>
+<ellipse cx="371.5" cy="35.6" rx="3" ry="4.2" fill="#28251f"/>
+<ellipse cx="370" cy="34" rx="2.8" ry="3.8" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M369 35l2 -2" fill="none" stroke="#28251f" stroke-width="1"/>
+<ellipse cx="370.5" cy="76.6" rx="3" ry="4.2" fill="#28251f"/>
+<ellipse cx="369" cy="75" rx="2.8" ry="3.8" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M368 76l2 -2" fill="none" stroke="#28251f" stroke-width="1"/>
+</g>
+<path d="M373 137L439 151 436 213 370 200Z" fill="#28251f" stroke="#28251f" stroke-width="3"/>
+<path d="M374 139L435 151 433 208 372 197Z" fill="#852636" stroke="#28251f" stroke-width="1.1"/>
+<path d="M376 141L432 152 430 205" fill="none" stroke="#f6f1e4" stroke-width="1.5"/>
+<path d="M371 141L395 146 427 194 434 201 433 207 370 198Z" fill="#28251f"/>
+<ellipse cx="427.5" cy="161.4" rx="4" ry="5.2" fill="#28251f"/>
+<ellipse cx="426" cy="160" rx="3.4" ry="4" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M424.3 161l3 -2" fill="none" stroke="#28251f" stroke-width="1.7"/>
+<ellipse cx="426.5" cy="199.4" rx="4" ry="5.2" fill="#28251f"/>
+<ellipse cx="425" cy="198" rx="3.4" ry="4" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M423.3 199l3 -2" fill="none" stroke="#28251f" stroke-width="1.7"/>
+<ellipse cx="382.5" cy="151.4" rx="4" ry="5.2" fill="#28251f"/>
+<ellipse cx="381" cy="150" rx="3.4" ry="4" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M379.3 151l3 -2" fill="none" stroke="#28251f" stroke-width="1.7"/>
+<ellipse cx="381.5" cy="191.4" rx="4" ry="5.2" fill="#28251f"/>
+<ellipse cx="380" cy="190" rx="3.4" ry="4" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3"/>
+<path d="M378.3 191l3 -2" fill="none" stroke="#28251f" stroke-width="1.7"/>
+<path d="M312 172L406 198 405 207 310 181Z" fill="#28251f" stroke="#28251f" stroke-width="2"/>
+<path d="M325 176L400 200" fill="none" stroke="#f6f1e4" stroke-width="1.2"/>
+<path d="M342 158L398 157 413 172 411 203 370 177 349 175Z" fill="#28251f" stroke="#28251f" stroke-width="2"/>
+<path d="M344 158L394 155 409 167 370 169Z" fill="#852636" stroke="#28251f" stroke-width="1.4"/>
+<path d="M351 159L392 157 402 165" fill="none" stroke="#f6f1e4" stroke-width="1.35"/>
+<path d="M374 173L410 170 409 198Z" fill="#852636"/>
+<path d="M376 175L410 171 409 200Z" fill="url(#i-h)"/>
+<path d="M375 175L405 194" fill="none" stroke="#f6f1e4" stroke-width="1.4"/>
+<path d="M354.6 178.8q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="4"/>
+<path d="M354.6 178.8q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M311.7 195.3q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="4"/>
+<path d="M311.7 195.3q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M246.6 207.2q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="4"/>
+<path d="M246.6 207.2q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M176.8 211.2q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="4"/>
+<path d="M176.8 211.2q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M121 206.4q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="4"/>
+<path d="M121 206.4q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M94.1 193.9q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="4"/>
+<path d="M94.1 193.9q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M358.6 180.8Q358.9 188.8 358 192.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M358.6 180.8Q342.7 195.8 329.8 209.5" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M315.7 197.3Q318.8 205.4 329.8 209.5" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M315.7 197.3Q292.0 212 275.4 222.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M250.6 209.2Q262.3 217.7 275.4 222.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M250.6 209.2Q226.3 220.5 209.4 228.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M180.8 213.2Q194 224.6 209.4 228.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M180.8 213.2Q161.9 223.7 149.4 226.8" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M125 208.4Q140 220.5 149.4 226.8" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M125 208.4Q116.5 215.5 111.6 217.9" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M98.1 195.9Q104.6 210.6 111.6 217.9" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M358 192.3Q338.3 215 325.1 235.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M329.8 209.5Q328.4 222.5 325.1 235.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M329.8 209.5Q310.7 228.9 285.6 247.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M275.4 222.6Q279 237.9 285.6 247.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M275.4 222.6Q255.4 241 230.3 253.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M209.4 228.6Q215.9 245.7 230.3 253.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M209.4 228.6Q188.9 245.4 173.7 254.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M149.4 226.8Q162.7 243.2 173.7 254.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M149.4 226.8Q138.7 239.8 131.2 250.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M111.6 217.9Q124.2 237.7 131.2 250.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M111.6 217.9Q111.2 233.2 114.1 241.8" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M325.1 235.3Q313.6 252.3 301.9 265.8" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M325.1 235.3Q302.3 257.4 279 276.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M285.6 247.3Q281.3 264 279 276.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M285.6 247.3Q260.2 268.3 239.8 281.5" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M230.3 253.6Q232.8 269 239.8 281.5" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M230.3 253.6Q211.7 271.9 194.8 282.2" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M173.7 254.3Q187.2 268.5 194.8 282.2" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M173.7 254.3Q162.7 271.2 156 280.7" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M131.2 250.3Q145.3 266.0 156 280.7" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M131.2 250.3Q132.3 268.2 133.8 277.2" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M114.1 241.8Q122 263.7 133.8 277.2" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M301.9 265.8Q290.5 283.2 273.9 293.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M301.9 265.8Q282.5 287.6 263.3 303" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M279 276.3Q271.5 290.5 263.3 303" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M279 276.3Q260.4 293.5 237.9 307" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M239.8 281.5Q239.3 294.6 237.9 307" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M239.8 281.5Q218.6 298.1 204.4 306.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M194.8 282.2Q196.8 295 204.4 306.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M194.8 282.2Q186.1 297.1 172 305.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M156 280.7Q163.5 296.2 172 305.3" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M156 280.7Q151.2 293.6 149.1 305" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M133.8 277.2Q141.2 295.3 149.1 305" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M273.9 293.6Q267.4 309.7 256.1 316.5" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M263.3 303Q260.9 310.9 256.1 316.5" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M263.3 303Q251.4 314 237.6 321.7" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M237.9 307Q238.5 318.6 237.6 321.7" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M237.9 307Q219.5 318.4 208.8 320.9" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M204.4 306.6Q208.4 316.7 208.8 320.9" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M204.4 306.6Q191.8 317.5 177.4 318.5" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M172 305.3Q177.5 312.1 177.4 318.5" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M172 305.3Q163.2 316.5 151.8 318.5" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M149.1 305Q150.4 313.3 151.8 318.5" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M149.1 305Q144.7 317.1 138.8 320.1" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M256.1 316.5Q255.4 320.3 260.3 323.9" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M256.1 316.5Q252.7 324.3 247 331.7" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M237.6 321.7Q240.9 328.2 247 331.7" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M237.6 321.7Q227.4 327.9 220 332" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M208.8 320.9Q213.9 327.4 220 332" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M208.8 320.9Q195.8 328.9 186.5 328.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M177.4 318.5Q180.1 327.8 186.5 328.6" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M177.4 318.5Q167.9 326.1 155.7 327.4" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M151.8 318.5Q151.8 324.8 155.7 327.4" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M151.8 318.5Q144.2 327.1 135.6 330.2" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M138.8 320.1Q133.4 325.5 135.6 330.2" fill="none" stroke="#28251f" stroke-width="2.95"/>
+<path d="M358.6 180.8Q358.9 188.8 358 192.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M358.6 180.8Q342.7 195.8 329.8 209.5" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M315.7 197.3Q318.8 205.4 329.8 209.5" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M315.7 197.3Q292.0 212 275.4 222.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M250.6 209.2Q262.3 217.7 275.4 222.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M250.6 209.2Q226.3 220.5 209.4 228.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M180.8 213.2Q194 224.6 209.4 228.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M180.8 213.2Q161.9 223.7 149.4 226.8" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M125 208.4Q140 220.5 149.4 226.8" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M125 208.4Q116.5 215.5 111.6 217.9" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M98.1 195.9Q104.6 210.6 111.6 217.9" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M358 192.3Q338.3 215 325.1 235.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M329.8 209.5Q328.4 222.5 325.1 235.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M329.8 209.5Q310.7 228.9 285.6 247.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M275.4 222.6Q279 237.9 285.6 247.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M275.4 222.6Q255.4 241 230.3 253.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M209.4 228.6Q215.9 245.7 230.3 253.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M209.4 228.6Q188.9 245.4 173.7 254.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M149.4 226.8Q162.7 243.2 173.7 254.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M149.4 226.8Q138.7 239.8 131.2 250.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M111.6 217.9Q124.2 237.7 131.2 250.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M111.6 217.9Q111.2 233.2 114.1 241.8" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M325.1 235.3Q313.6 252.3 301.9 265.8" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M325.1 235.3Q302.3 257.4 279 276.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M285.6 247.3Q281.3 264 279 276.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M285.6 247.3Q260.2 268.3 239.8 281.5" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M230.3 253.6Q232.8 269 239.8 281.5" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M230.3 253.6Q211.7 271.9 194.8 282.2" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M173.7 254.3Q187.2 268.5 194.8 282.2" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M173.7 254.3Q162.7 271.2 156 280.7" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M131.2 250.3Q145.3 266.0 156 280.7" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M131.2 250.3Q132.3 268.2 133.8 277.2" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M114.1 241.8Q122 263.7 133.8 277.2" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M301.9 265.8Q290.5 283.2 273.9 293.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M301.9 265.8Q282.5 287.6 263.3 303" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M279 276.3Q271.5 290.5 263.3 303" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M279 276.3Q260.4 293.5 237.9 307" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M239.8 281.5Q239.3 294.6 237.9 307" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M239.8 281.5Q218.6 298.1 204.4 306.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M194.8 282.2Q196.8 295 204.4 306.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M194.8 282.2Q186.1 297.1 172 305.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M156 280.7Q163.5 296.2 172 305.3" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M156 280.7Q151.2 293.6 149.1 305" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M133.8 277.2Q141.2 295.3 149.1 305" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M273.9 293.6Q267.4 309.7 256.1 316.5" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M263.3 303Q260.9 310.9 256.1 316.5" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M263.3 303Q251.4 314 237.6 321.7" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M237.9 307Q238.5 318.6 237.6 321.7" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M237.9 307Q219.5 318.4 208.8 320.9" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M204.4 306.6Q208.4 316.7 208.8 320.9" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M204.4 306.6Q191.8 317.5 177.4 318.5" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M172 305.3Q177.5 312.1 177.4 318.5" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M172 305.3Q163.2 316.5 151.8 318.5" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M149.1 305Q150.4 313.3 151.8 318.5" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M149.1 305Q144.7 317.1 138.8 320.1" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M256.1 316.5Q255.4 320.3 260.3 323.9" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M256.1 316.5Q252.7 324.3 247 331.7" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M237.6 321.7Q240.9 328.2 247 331.7" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M237.6 321.7Q227.4 327.9 220 332" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M208.8 320.9Q213.9 327.4 220 332" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M208.8 320.9Q195.8 328.9 186.5 328.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M177.4 318.5Q180.1 327.8 186.5 328.6" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M177.4 318.5Q167.9 326.1 155.7 327.4" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M151.8 318.5Q151.8 324.8 155.7 327.4" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M151.8 318.5Q144.2 327.1 135.6 330.2" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M138.8 320.1Q133.4 325.5 135.6 330.2" fill="none" stroke="#f6f1e4" stroke-width="0.92"/>
+<path d="M355.7 190.8l4.2 -0.8 0.8 3.1 -3.1 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2352"/>
+<path d="M327.5 208.1l4.2 -0.8 0.8 3.1 -3.1 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2352"/>
+<path d="M273.1 221.1l4.2 -0.8 0.8 3.1 -3.1 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2352"/>
+<path d="M207.0 227.1l4.2 -0.8 0.8 3.1 -3.1 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2352"/>
+<path d="M147.1 225.3l4.2 -0.8 0.8 3.1 -3.1 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2352"/>
+<path d="M109.3 216.4l4.2 -0.8 0.8 3.1 -3.1 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2352"/>
+<path d="M322.8 233.9l4.1 -0.7 0.7 3 -3 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1904000000000001"/>
+<path d="M283.4 245.9l4.1 -0.7 0.7 3 -3 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1904000000000001"/>
+<path d="M228 252.2l4.1 -0.7 0.7 3 -3 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1904000000000001"/>
+<path d="M171.5 252.9l4.1 -0.7 0.7 3 -3 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1904000000000001"/>
+<path d="M129 248.8l4.1 -0.7 0.7 3 -3 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1904000000000001"/>
+<path d="M111.8 240.4l4.1 -0.7 0.7 3 -3 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1904000000000001"/>
+<path d="M299.7 264.4l3.9 -0.7 0.7 2.9 -2.9 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1456000000000002"/>
+<path d="M276.9 274.9l3.9 -0.7 0.7 2.9 -2.9 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1456000000000002"/>
+<path d="M237.7 280.1l3.9 -0.7 0.7 2.9 -2.9 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1456000000000002"/>
+<path d="M192.7 280.9l3.9 -0.7 0.7 2.9 -2.9 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1456000000000002"/>
+<path d="M153.8 279.3l3.9 -0.7 0.7 2.9 -2.9 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1456000000000002"/>
+<path d="M131.6 275.8l3.9 -0.7 0.7 2.9 -2.9 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1456000000000002"/>
+<path d="M271.8 292.3l3.8 -0.7 0.7 2.8 -2.8 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1008000000000002"/>
+<path d="M261.2 301.7l3.8 -0.7 0.7 2.8 -2.8 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1008000000000002"/>
+<path d="M235.8 305.7l3.8 -0.7 0.7 2.8 -2.8 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1008000000000002"/>
+<path d="M202.4 305.2l3.8 -0.7 0.7 2.8 -2.8 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1008000000000002"/>
+<path d="M169.9 304l3.8 -0.7 0.7 2.8 -2.8 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1008000000000002"/>
+<path d="M147.1 303.7l3.8 -0.7 0.7 2.8 -2.8 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.1008000000000002"/>
+<path d="M254.1 315.3l3.6 -0.7 0.7 2.6 -2.6 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.056"/>
+<path d="M235.6 320.5l3.6 -0.7 0.7 2.6 -2.6 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.056"/>
+<path d="M206.8 319.7l3.6 -0.7 0.7 2.6 -2.6 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.056"/>
+<path d="M175.4 317.3l3.6 -0.7 0.7 2.6 -2.6 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.056"/>
+<path d="M149.8 317.3l3.6 -0.7 0.7 2.6 -2.6 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.056"/>
+<path d="M136.8 318.9l3.6 -0.7 0.7 2.6 -2.6 0.7Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.056"/>
+<path d="M258.4 322.7l3.5 -0.6 0.6 2.5 -2.5 0.6Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.0112000000000003"/>
+<path d="M260.3 323.9q-3 8 -1 10" fill="none" stroke="#28251f" stroke-width="2.5"/>
+<path d="M260.3 323.9q-3 8 -1 10" fill="none" stroke="#f6f1e4" stroke-width="0.85"/>
+<path d="M245.1 330.5l3.5 -0.6 0.6 2.5 -2.5 0.6Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.0112000000000003"/>
+<path d="M247 331.7q-3 6 -1 5" fill="none" stroke="#28251f" stroke-width="2.5"/>
+<path d="M247 331.7q-3 6 -1 5" fill="none" stroke="#f6f1e4" stroke-width="0.85"/>
+<path d="M218.1 330.8l3.5 -0.6 0.6 2.5 -2.5 0.6Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.0112000000000003"/>
+<path d="M220 332q-3 8 -5 5" fill="none" stroke="#28251f" stroke-width="2.5"/>
+<path d="M220 332q-3 8 -5 5" fill="none" stroke="#f6f1e4" stroke-width="0.85"/>
+<path d="M184.6 327.4l3.5 -0.6 0.6 2.5 -2.5 0.6Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.0112000000000003"/>
+<path d="M186.5 328.6q-3 8 -7 10" fill="none" stroke="#28251f" stroke-width="2.5"/>
+<path d="M186.5 328.6q-3 8 -7 10" fill="none" stroke="#f6f1e4" stroke-width="0.85"/>
+<path d="M153.8 326.2l3.5 -0.6 0.6 2.5 -2.5 0.6Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.0112000000000003"/>
+<path d="M155.7 327.4q-3 7 0 10" fill="none" stroke="#28251f" stroke-width="2.5"/>
+<path d="M155.7 327.4q-3 7 0 10" fill="none" stroke="#f6f1e4" stroke-width="0.85"/>
+<path d="M133.7 329l3.5 -0.6 0.6 2.5 -2.5 0.6Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.0112000000000003"/>
+<path d="M135.6 330.2q-3 6 -7 8" fill="none" stroke="#28251f" stroke-width="2.5"/>
+<path d="M135.6 330.2q-3 6 -7 8" fill="none" stroke="#f6f1e4" stroke-width="0.85"/>
+<g transform="translate(233 180) rotate(-5)">
+<ellipse cx="0" cy="0" rx="136" ry="31" fill="none" stroke="#28251f" stroke-width="15"/>
+<ellipse cx="0" cy="0" rx="136" ry="31" fill="none" stroke="#852636" stroke-width="9"/>
+<ellipse cx="0" cy="-2" rx="136" ry="31" fill="none" stroke="#f6f1e4" stroke-width="1.6"/>
+</g>
+<g id="ink-ball"><g transform="translate(185 90) rotate(-26)">
+<ellipse cx="0" cy="0" rx="82" ry="82" fill="#28251f"/>
+<ellipse cx="0" cy="0" rx="80" ry="80" fill="#852636"/>
+<g clip-path="url(#i-ball)">
+<ellipse cx="0" cy="0" rx="80" ry="80" fill="url(#i-pepper)"/>
+<path d="M-80 -10Q-69 -78 -3 -80Q39 -80 63 -47C30 -72 -25 -54 -41 -34Q-64 -15 -66 20Z" fill="url(#i-hilite)"/>
+<path d="M-69 -27Q-47 -78 11 -76Q-42 -68 -69 -27Z" fill="#f6f1e4"/>
+<path d="M-85 -15 Q-63 41 0 32 Q55 27 65 -60L90 -60V90H-90Z" fill="url(#i-print)"/>
+<path d="M-84 -2Q-55 68 23 37Q72 14 70 -48L95 0V93H-84Z" fill="url(#i-h)"/>
+<path d="M-84 3C-49 90 84 51 74 -43L99 72 18 100 -68 72Z" fill="url(#i-rev)"/>
+<path d="M-83 9C-61 96 79 68 77 -29L111 73 -11 96 -70 76Z" fill="#28251f"/>
+<path d="M-72.2 -22.2Q-71.2 -25.5 -69.9 -28.6L-72.2 -25.8ZM-24.9 -62.3Q-8.1 -69.1 9.9 -66.4L-7.9 -67.9ZM-77.5 -6.4Q-76.2 -23.6 -67.5 -38.6L-75.5 -23.4ZM-47 -32.9Q-45 -35.7 -42.7 -38.3L-45.8 -36.4ZM-72.2 -33.9Q-70.1 -38.4 -67.4 -42.7L-71 -38.9ZM-39.1 -36.5Q-32.8 -43.3 -24.7 -47.5L-33.1 -43.6ZM-46.7 -59.9Q-38.2 -66.5 -28.2 -70.5L-38.4 -66.9ZM-53.9 -26.7Q-50.1 -34.4 -44.3 -40.7L-50.5 -34.7ZM-42.4 -47.3Q-35 -54 -25.9 -58L-35.2 -54.3ZM-2.2 -57.6Q10.9 -58.1 23 -52.8L10.9 -57.8ZM-38.9 -67Q-24.1 -75.6 -6.9 -77.1L-23.8 -75ZM-51.5 -42.0Q-49.7 -44.3 -47.6 -46.4L-50.5 -45ZM9.3 -75.7Q15.7 -74.9 22.0 -73.1L15.9 -75.8ZM-10 -58.9Q0.6 -60.8 11.2 -58.7L0.6 -61ZM-62.1 -40Q-56.2 -49.1 -48 -56.2L-56.5 -49.4ZM-62.7 -39.2Q-56.7 -48.9 -48 -56.3L-56.9 -49.1ZM-29.8 -48.8Q-26.7 -50.7 -23.4 -52.2L-27.2 -51.7ZM-31.4 -67.7Q-21.2 -72.5 -10 -73.9L-21.3 -72.8ZM-55.3 -36.8Q-51.5 -42.4 -46.8 -47.1L-52.2 -42.9ZM-72.5 -27.9Q-64.8 -47.8 -48.1 -61L-63.5 -46.8ZM-3.2 -71.5Q6.5 -71.9 16 -69.7L6.6 -72.5ZM-54.3 -8.9Q-52.6 -19.4 -47 -28.6L-52.7 -19.5ZM-75.3 -13.1Q-71.8 -33.5 -58.4 -49.3L-70.4 -32.8ZM-0.1 -62.7Q14.8 -62.8 28.1 -56.1L14.7 -62.2Z" fill="#f6f1e4"/>
+<path d="M26.3 75.3Q14.1 79.6 1.2 79.7L14.1 79.7ZM38.4 42.4Q33.8 46.5 28.6 49.5L34.3 47.2ZM-9.4 73Q-24.6 71.1 -37.8 63.2L-24.5 70.7ZM-50.1 24.7Q-54.9 15.1 -55.7 4.4L-55.0 15.1ZM21.5 65.9Q18.9 66.8 16.3 67.4L19.3 67.9ZM58.2 37.6Q55.6 41.5 52.6 45.1L56.5 42.1ZM46.3 41.7Q43.2 45.2 39.7 48.1L44.0 45.9ZM61.5 34.8Q54 48.2 41.5 57.2L53.6 47.9ZM-33.2 48.9Q-35.1 47.6 -36.9 46.1L-35.8 48.5ZM57.1 48.1Q49.6 57.1 39.7 63.2L49.8 57.3ZM19.1 56.1Q13.9 57.9 8.5 58.7L14.1 58.8ZM37.1 56.7Q27.3 63.2 15.8 65.9L27.3 63.4ZM-62.1 45.2Q-69.9 34.6 -73.6 21.9L-69.9 34.6ZM3.9 53.2Q-8.4 54.1 -19.9 49.5L-8.4 53.9ZM-23.5 64.9Q-30.7 62.3 -37.2 58.2L-31.1 63ZM50.1 26.8Q44.4 37.6 34.7 45L44.3 37.5ZM11.8 76.1Q-6.4 79 -23.9 73.2L-6.3 78ZM25.3 48.5Q17.4 52.7 8.6 54.1L17.6 53.1ZM50.1 24.9Q45.4 34.4 37.5 41.5L45.5 34.5ZM-29.4 71.4Q-44.7 65.2 -56.0 53.2L-44.4 64.7ZM50.9 37.5Q49.9 38.9 48.9 40.1L50.9 39.6Z" fill="#28251f"/>
+<path d="M-82 18C-47 -12 46 -25 84 7" fill="none" stroke="#f6f1e4" stroke-width="6.5"/>
+<path d="M-82 18C-47 -12 46 -25 84 7" fill="none" stroke="#28251f" stroke-width="5.8"/>
+<path d="M-19 -84C-37 -58 -25 47 17 83" fill="none" stroke="#f6f1e4" stroke-width="6.5"/>
+<path d="M-19 -84C-37 -58 -25 47 17 83" fill="none" stroke="#28251f" stroke-width="5.8"/>
+<path d="M-72 -46C-53 -13 -47 26 -61 57" fill="none" stroke="#f6f1e4" stroke-width="6.5"/>
+<path d="M-72 -46C-53 -13 -47 26 -61 57" fill="none" stroke="#28251f" stroke-width="5.8"/>
+<path d="M26 -81C5 -41 27 25 62 55" fill="none" stroke="#f6f1e4" stroke-width="6.5"/>
+<path d="M26 -81C5 -41 27 25 62 55" fill="none" stroke="#28251f" stroke-width="5.8"/>
+</g>
+<ellipse cx="0" cy="0" rx="80.6" ry="80.6" fill="none" stroke="#28251f" stroke-width="4.3"/>
+</g>
+</g>
+<path d="M363.9 162.1q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="5"/>
+<path d="M363.9 162.1q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M103.4 177.2q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="5"/>
+<path d="M103.4 177.2q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M146.3 160.7q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="5"/>
+<path d="M146.3 160.7q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M211.4 148.8q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="5"/>
+<path d="M211.4 148.8q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M281.2 144.8q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="5"/>
+<path d="M281.2 144.8q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M337 149.6q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#28251f" stroke-width="5"/>
+<path d="M337 149.6q-2 11 5 12 q5 -4 3 -12" fill="none" stroke="#f6f1e4" stroke-width="1.7"/>
+<path d="M367.9 164.1Q365.5 181.9 358 192.3" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M98.1 195.9Q101.3 201.3 106 203.5" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M107.4 179.2Q108.2 193.1 106 203.5" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M107.4 179.2Q119.2 185.6 134.2 186.7" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M150.3 162.7Q144.3 176.9 134.2 186.7" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M150.3 162.7Q170.8 170 188.6 171.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M215.4 150.8Q198.2 165.3 188.6 171.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M215.4 150.8Q231.7 162.1 254.6 163.6" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M285.2 146.8Q268.4 156.6 254.6 163.6" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M285.2 146.8Q297.9 156.6 314.6 164.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M341 151.6Q329.2 160.8 314.6 164.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M341 151.6Q345.4 163.9 352.4 175.7" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M367.9 164.1Q356.5 172 352.4 175.7" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M352.4 175.7Q341.6 200.7 337.9 220.2" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M358 192.3Q348.2 207.4 337.9 220.2" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M106 203.5Q107.7 223.6 114.1 241.8" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M106 203.5Q113 217.3 126.9 229.4" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M134.2 186.7Q126.7 210.0 126.9 229.4" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M134.2 186.7Q146.9 201.4 166.4 215.5" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M188.6 171.9Q177.6 196.6 166.4 215.5" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M188.6 171.9Q205 190.2 221.7 204.4" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M254.6 163.6Q239.3 184.7 221.7 204.4" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M254.6 163.6Q265.9 185.4 278.3 200.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M314.6 164.9Q298.3 184.6 278.3 200.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M314.6 164.9Q316 190.3 320.8 206.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M352.4 175.7Q334.3 194.7 320.8 206.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M337.9 220.2Q317.1 247.3 301.9 265.8" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M114.1 241.8Q121.4 259 134.1 270.4" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M126.9 229.4Q130 254.3 134.1 270.4" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M126.9 229.4Q140.5 248.4 157 260.0" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M166.4 215.5Q163.8 242 157 260.0" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M166.4 215.5Q180.6 233.4 196.2 248.6" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M221.7 204.4Q208.7 227.5 196.2 248.6" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M221.7 204.4Q229.8 223.8 241.2 241.5" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M278.3 200.9Q259.4 225.4 241.2 241.5" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M278.3 200.9Q280.3 223.7 280 243.1" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M320.8 206.9Q297.7 228.4 280 243.1" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M320.8 206.9Q310.7 232.4 302.2 252.8" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M337.9 220.2Q319.3 239.1 302.2 252.8" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M302.2 252.8Q286.3 273.4 273.9 293.6" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M133.8 277.2Q136.7 292.3 142.1 303.8" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M134.1 270.4Q135.2 287.6 142.1 303.8" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M134.1 270.4Q142.6 285.6 152.7 298.6" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M157 260.0Q153.4 279.6 152.7 298.6" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M157 260.0Q164.1 279 178.1 289.1" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M196.2 248.6Q188.9 270.8 178.1 289.1" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M196.2 248.6Q202.7 265.2 211.6 280" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M241.2 241.5Q224.5 261.2 211.6 280" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M241.2 241.5Q240.1 263.3 244 277.2" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M280 243.1Q263.2 260.9 244 277.2" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M280 243.1Q275.1 263.2 266.9 282.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M302.2 252.8Q284.2 270.1 266.9 282.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M142.1 303.8Q136.5 316.2 138.8 320.1" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M142.1 303.8Q141.8 316.2 141.9 318.8" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M152.7 298.6Q147 311.9 141.9 318.8" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M152.7 298.6Q157.0 308.7 160.4 311.5" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M178.1 289.1Q169.1 304.9 160.4 311.5" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M178.1 289.1Q183.8 297.9 189.2 301.0" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M211.6 280Q202.4 291.9 189.2 301.0" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M211.6 280Q214.8 290.3 220.6 294.2" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M244 277.2Q233.2 286.1 220.6 294.2" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M244 277.2Q246.5 290.2 246.2 296.3" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M266.9 282.9Q257.5 292.7 246.2 296.3" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M266.9 282.9Q264.2 295.9 259.2 306" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M273.9 293.6Q268.4 302.7 259.2 306" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M259.2 306Q256.5 317.5 260.3 323.9" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M138.8 320.1Q131.4 330.7 131.7 332.3" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M141.9 318.8Q133.5 326.4 131.7 332.3" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M141.9 318.8Q145.3 327.9 145 328.2" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M160.4 311.5Q148.9 321.8 145 328.2" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M160.4 311.5Q162.3 318.2 172 317.6" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M189.2 301.0Q178.9 313 172 317.6" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M189.2 301.0Q194.5 308.7 205.5 307.1" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M220.6 294.2Q209.9 302.5 205.5 307.1" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M220.6 294.2Q228.4 301.9 236.3 304.7" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M246.2 296.3Q238.3 304 236.3 304.7" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M246.2 296.3Q247.5 309.0 256.4 312.2" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M259.2 306Q255.8 311.2 256.4 312.2" fill="none" stroke="#28251f" stroke-width="5.3"/>
+<path d="M367.9 164.1Q365.5 181.9 358 192.3" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M98.1 195.9Q101.3 201.3 106 203.5" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M107.4 179.2Q108.2 193.1 106 203.5" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M107.4 179.2Q119.2 185.6 134.2 186.7" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M150.3 162.7Q144.3 176.9 134.2 186.7" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M150.3 162.7Q170.8 170 188.6 171.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M215.4 150.8Q198.2 165.3 188.6 171.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M215.4 150.8Q231.7 162.1 254.6 163.6" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M285.2 146.8Q268.4 156.6 254.6 163.6" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M285.2 146.8Q297.9 156.6 314.6 164.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M341 151.6Q329.2 160.8 314.6 164.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M341 151.6Q345.4 163.9 352.4 175.7" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M367.9 164.1Q356.5 172 352.4 175.7" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M352.4 175.7Q341.6 200.7 337.9 220.2" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M358 192.3Q348.2 207.4 337.9 220.2" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M106 203.5Q107.7 223.6 114.1 241.8" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M106 203.5Q113 217.3 126.9 229.4" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M134.2 186.7Q126.7 210.0 126.9 229.4" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M134.2 186.7Q146.9 201.4 166.4 215.5" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M188.6 171.9Q177.6 196.6 166.4 215.5" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M188.6 171.9Q205 190.2 221.7 204.4" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M254.6 163.6Q239.3 184.7 221.7 204.4" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M254.6 163.6Q265.9 185.4 278.3 200.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M314.6 164.9Q298.3 184.6 278.3 200.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M314.6 164.9Q316 190.3 320.8 206.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M352.4 175.7Q334.3 194.7 320.8 206.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M337.9 220.2Q317.1 247.3 301.9 265.8" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M114.1 241.8Q121.4 259 134.1 270.4" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M126.9 229.4Q130 254.3 134.1 270.4" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M126.9 229.4Q140.5 248.4 157 260.0" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M166.4 215.5Q163.8 242 157 260.0" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M166.4 215.5Q180.6 233.4 196.2 248.6" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M221.7 204.4Q208.7 227.5 196.2 248.6" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M221.7 204.4Q229.8 223.8 241.2 241.5" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M278.3 200.9Q259.4 225.4 241.2 241.5" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M278.3 200.9Q280.3 223.7 280 243.1" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M320.8 206.9Q297.7 228.4 280 243.1" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M320.8 206.9Q310.7 232.4 302.2 252.8" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M337.9 220.2Q319.3 239.1 302.2 252.8" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M302.2 252.8Q286.3 273.4 273.9 293.6" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M133.8 277.2Q136.7 292.3 142.1 303.8" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M134.1 270.4Q135.2 287.6 142.1 303.8" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M134.1 270.4Q142.6 285.6 152.7 298.6" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M157 260.0Q153.4 279.6 152.7 298.6" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M157 260.0Q164.1 279 178.1 289.1" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M196.2 248.6Q188.9 270.8 178.1 289.1" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M196.2 248.6Q202.7 265.2 211.6 280" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M241.2 241.5Q224.5 261.2 211.6 280" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M241.2 241.5Q240.1 263.3 244 277.2" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M280 243.1Q263.2 260.9 244 277.2" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M280 243.1Q275.1 263.2 266.9 282.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M302.2 252.8Q284.2 270.1 266.9 282.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M142.1 303.8Q136.5 316.2 138.8 320.1" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M142.1 303.8Q141.8 316.2 141.9 318.8" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M152.7 298.6Q147 311.9 141.9 318.8" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M152.7 298.6Q157.0 308.7 160.4 311.5" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M178.1 289.1Q169.1 304.9 160.4 311.5" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M178.1 289.1Q183.8 297.9 189.2 301.0" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M211.6 280Q202.4 291.9 189.2 301.0" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M211.6 280Q214.8 290.3 220.6 294.2" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M244 277.2Q233.2 286.1 220.6 294.2" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M244 277.2Q246.5 290.2 246.2 296.3" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M266.9 282.9Q257.5 292.7 246.2 296.3" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M266.9 282.9Q264.2 295.9 259.2 306" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M273.9 293.6Q268.4 302.7 259.2 306" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M259.2 306Q256.5 317.5 260.3 323.9" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M138.8 320.1Q131.4 330.7 131.7 332.3" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M141.9 318.8Q133.5 326.4 131.7 332.3" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M141.9 318.8Q145.3 327.9 145 328.2" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M160.4 311.5Q148.9 321.8 145 328.2" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M160.4 311.5Q162.3 318.2 172 317.6" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M189.2 301.0Q178.9 313 172 317.6" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M189.2 301.0Q194.5 308.7 205.5 307.1" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M220.6 294.2Q209.9 302.5 205.5 307.1" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M220.6 294.2Q228.4 301.9 236.3 304.7" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M246.2 296.3Q238.3 304 236.3 304.7" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M246.2 296.3Q247.5 309.0 256.4 312.2" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M259.2 306Q255.8 311.2 256.4 312.2" fill="none" stroke="#f6f1e4" stroke-width="1.9"/>
+<path d="M103.1 201.7l5.3 -1 1 3.9 -3.9 1Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.544"/>
+<path d="M131.3 184.9l5.3 -1 1 3.9 -3.9 1Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.544"/>
+<path d="M185.7 170.0l5.3 -1 1 3.9 -3.9 1Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.544"/>
+<path d="M251.7 161.8l5.3 -1 1 3.9 -3.9 1Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.544"/>
+<path d="M311.7 163.1l5.3 -1 1 3.9 -3.9 1Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.544"/>
+<path d="M349.5 173.8l5.3 -1 1 3.9 -3.9 1Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.544"/>
+<path d="M335.1 218.4l5.1 -0.9 0.9 3.7 -3.7 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.488"/>
+<path d="M124.2 227.7l5.1 -0.9 0.9 3.7 -3.7 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.488"/>
+<path d="M163.6 213.7l5.1 -0.9 0.9 3.7 -3.7 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.488"/>
+<path d="M219.0 202.6l5.1 -0.9 0.9 3.7 -3.7 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.488"/>
+<path d="M275.5 199.1l5.1 -0.9 0.9 3.7 -3.7 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.488"/>
+<path d="M318 205.2l5.1 -0.9 0.9 3.7 -3.7 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.488"/>
+<path d="M131.5 268.7l4.9 -0.9 0.9 3.6 -3.6 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.4320000000000002"/>
+<path d="M154.3 258.3l4.9 -0.9 0.9 3.6 -3.6 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.4320000000000002"/>
+<path d="M193.5 246.9l4.9 -0.9 0.9 3.6 -3.6 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.4320000000000002"/>
+<path d="M238.5 239.8l4.9 -0.9 0.9 3.6 -3.6 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.4320000000000002"/>
+<path d="M277.3 241.4l4.9 -0.9 0.9 3.6 -3.6 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.4320000000000002"/>
+<path d="M299.5 251.1l4.9 -0.9 0.9 3.6 -3.6 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.4320000000000002"/>
+<path d="M139.5 302.2l4.7 -0.9 0.9 3.4 -3.4 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3760000000000001"/>
+<path d="M150.1 296.9l4.7 -0.9 0.9 3.4 -3.4 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3760000000000001"/>
+<path d="M175.6 287.4l4.7 -0.9 0.9 3.4 -3.4 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3760000000000001"/>
+<path d="M209 278.3l4.7 -0.9 0.9 3.4 -3.4 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3760000000000001"/>
+<path d="M241.5 275.5l4.7 -0.9 0.9 3.4 -3.4 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3760000000000001"/>
+<path d="M264.3 281.3l4.7 -0.9 0.9 3.4 -3.4 0.9Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.3760000000000001"/>
+<path d="M139.5 317.2l4.5 -0.8 0.8 3.3 -3.3 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.32"/>
+<path d="M157.9 309.9l4.5 -0.8 0.8 3.3 -3.3 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.32"/>
+<path d="M186.7 299.4l4.5 -0.8 0.8 3.3 -3.3 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.32"/>
+<path d="M218.1 292.6l4.5 -0.8 0.8 3.3 -3.3 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.32"/>
+<path d="M243.7 294.7l4.5 -0.8 0.8 3.3 -3.3 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.32"/>
+<path d="M256.7 304.4l4.5 -0.8 0.8 3.3 -3.3 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.32"/>
+<path d="M129.3 330.8l4.3 -0.8 0.8 3.2 -3.2 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2640000000000002"/>
+<path d="M131.7 332.3q-3 6 -6 6" fill="none" stroke="#28251f" stroke-width="3.7"/>
+<path d="M131.7 332.3q-3 6 -6 6" fill="none" stroke="#f6f1e4" stroke-width="1.3"/>
+<path d="M142.7 326.7l4.3 -0.8 0.8 3.2 -3.2 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2640000000000002"/>
+<path d="M145 328.2q-3 6 -5 6" fill="none" stroke="#28251f" stroke-width="3.7"/>
+<path d="M145 328.2q-3 6 -5 6" fill="none" stroke="#f6f1e4" stroke-width="1.3"/>
+<path d="M169.7 316.1l4.3 -0.8 0.8 3.2 -3.2 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2640000000000002"/>
+<path d="M172 317.6q-3 8 -4 9" fill="none" stroke="#28251f" stroke-width="3.7"/>
+<path d="M172 317.6q-3 8 -4 9" fill="none" stroke="#f6f1e4" stroke-width="1.3"/>
+<path d="M203.1 305.6l4.3 -0.8 0.8 3.2 -3.2 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2640000000000002"/>
+<path d="M205.5 307.1q-3 8 -5 11" fill="none" stroke="#28251f" stroke-width="3.7"/>
+<path d="M205.5 307.1q-3 8 -5 11" fill="none" stroke="#f6f1e4" stroke-width="1.3"/>
+<path d="M234 303.2l4.3 -0.8 0.8 3.2 -3.2 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2640000000000002"/>
+<path d="M236.3 304.7q-3 6 1 5" fill="none" stroke="#28251f" stroke-width="3.7"/>
+<path d="M236.3 304.7q-3 6 1 5" fill="none" stroke="#f6f1e4" stroke-width="1.3"/>
+<path d="M254.1 310.7l4.3 -0.8 0.8 3.2 -3.2 0.8Z" fill="#f6f1e4" stroke="#28251f" stroke-width="1.2640000000000002"/>
+<path d="M256.4 312.2q-3 7 1 10" fill="none" stroke="#28251f" stroke-width="3.7"/>
+<path d="M256.4 312.2q-3 7 1 10" fill="none" stroke="#f6f1e4" stroke-width="1.3"/>
+<g transform="translate(233 180) rotate(-5)">
+<path d="M-136 0A136 31 0 0 1 136 0" fill="none" stroke="#28251f" stroke-width="16"/>
+<path d="M-136 0A136 31 0 0 1 136 0" fill="none" stroke="#852636" stroke-width="10"/>
+<path d="M-136 -2A136 31 0 0 1 136 -2" fill="none" stroke="#f6f1e4" stroke-width="1.8"/>
+<path d="M-130 1Q-122 -6 -110 -8 M-92 -16Q-65 -23 -30 -25 M10 -26Q51 -25 78 -20 M105 -14Q120 -10 126 -5" fill="none" stroke="#28251f" stroke-width="1.4"/>
+</g>
+</svg></figure>
+</section>
+<section id="use-cases" class="dd-width dd-picks" aria-labelledby="draft-title">
+<div class="dd-yearline"><h2 id="draft-title">Draft year</h2>
+<div class="dd-years" role="group" aria-label="Draft year"></div>
+<button type="button" class="dd-lineLink" data-help="gap" aria-haspopup="dialog">How to read a pick</button></div>
+<div class="dd-console">
+<div class="dd-control"><div class="dd-team"><span aria-hidden="true" class="dd-code">GSW</span><div><h3>Golden State Warriors</h3><span class="dd-caption">2020 draft · 5 seasons scored</span></div></div>
+<div class="dd-move"><button type="button" aria-label="Previous matched pick" data-step="-1"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 10H18M11.5 3.5 18 10l-6.5 6.5"/></svg></button><label><select aria-label="Choose matched pick"><option>Pick 02</option></select></label><button type="button" aria-label="Next matched pick" data-step="1"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 10H18M11.5 3.5 18 10l-6.5 6.5"/></svg></button></div></div>
+<div class="dd-versus" aria-live="polite" aria-atomic="true">
+<article><div class="dd-tag"><i></i> Team pick</div><h3>James Wiseman</h3><div class="dd-value"><b>−4.2</b> WAR <button class="info-btn" type="button" data-help="war" aria-label="What is WAR?">?</button></div></article>
+<div class="dd-vs">vs.</div>
+<article><div class="dd-tag"><i></i> DraftDB pick</div><h3>Tyrese Haliburton</h3><div class="dd-value"><b>38.5</b> WAR <button class="info-btn" type="button" data-help="war" aria-label="What is WAR?">?</button></div></article>
+</div>
+<div class="dd-detail"><p>DraftDB’s pick added 42.7 more wins above replacement.</p><a href="teams/golden-state-warriors.html#p2020-2">See this pick in team history <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 10H18M11.5 3.5 18 10l-6.5 6.5"/></svg></a></div>
+</div>
+<p class="dd-note">The replay covers 385 of 413 picks. It leaves out trades and picks without a match. <button data-help="replay" type="button">See the rules</button></p>
+</section>
+<section id="backtests" class="dd-band"><div class="dd-width dd-section">
+<div class="dd-sectionTop"><div><div class="dd-label"><span class="dd-flag"></span> Backtests</div><h2>How close was the order?</h2></div>
+<div class="dd-switch" role="group" aria-label="Training method"><button type="button" data-mode="expanding" aria-pressed="true">Expanding</button><button type="button" data-mode="strict" aria-pressed="false">Strict</button></div></div>
+<div class="dd-back"><div><p>We compare each draft order with a ranking based on what the players produced in the NBA. A score closer to 1 means a better match.</p>
+<button type="button" class="dd-lineLink" data-help="correlation">What does this score mean? ↗</button>
+<div class="dd-numbers"><div><span>DraftDB</span><b>0.506</b></div><div><span>NBA draft</span><b>0.240</b></div></div>
+<p id="dd-description">Expanding adds earlier classes as more results become available. The score averages six drafts.</p><a href="runs.html" class="dd-lineLink">See model results ↗</a></div>
+<div><div class="dd-chart" role="group" aria-label="Rank correlation by draft year"></div>
+<div class="dd-key"><span>DraftDB</span><span>NBA draft</span><button data-help="horizon" type="button">Seasons scored ?</button></div></div>
+</div></div></section>
+<section class="dd-section dd-width dd-method" id="model"><div><div class="dd-label"><span class="dd-flag"></span> Method</div><h2>About the replay</h2><p>The model ranks players using historical prospect records. We then compare its picks with what happened on the court.</p><a class="dd-lineLink" href="lab.html">Explore the research ↗</a></div>
+<div class="dd-steps" id="docs">
+<button type="button" data-help="source"><span>01</span> What does the model use? <b>↗</b></button>
+<button type="button" data-help="replay"><span>02</span> Who’s available at each pick? <b>↗</b></button>
+<button type="button" data-help="war"><span>03</span> How do we measure a win? <b>↗</b></button>
+<button type="button" data-help="horizon"><span>04</span> How many seasons count for each draft? <b>↗</b></button>
+<button type="button" data-help="pool"><span>05</span> What about undrafted players? <b>↗</b></button></div>
+</section>
+<noscript>Interactive charts require JavaScript. All team picks and breakdowns are also on the <a href="teams/index.html">team pages</a>.</noscript>
 </main>
-
-<!-- ===== shared: footer ===== -->
-<footer class="footer" id="contact">
-  <div class="frame">
-    <div class="container footer__grid">
-      <div class="footer__main">
-        <div class="footer__brand">
-          <a class="nav__logo" href="index.html" aria-label="DraftDB home">
-            <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false">
-              <rect x="2" y="2" width="16" height="16" fill="#fff"/>
-              <path d="M22 2h10v4h4v4h2v8H22z" fill="#fff"/>
-              <path d="M2 22h16v16h-8v-2H6v-4H4v-4H2z" fill="#fff"/>
-              <rect x="22" y="22" width="16" height="16" fill="#fff"/>
-              <rect x="18" y="18" width="4" height="4" fill="#a855f7"/>
-            </svg>
-            <span class="wordmark">DraftDB</span>
-          </a>
-          <p class="footer__tag">Build Boards With Compounding Intelligence</p>
-        </div>
-        <div class="footer__cols">
-          <div class="footer__col">
-            <h4>Home</h4>
-            <a href="index.html#why">Why DraftDB</a>
-            <a href="index.html#features">Features</a>
-            <a href="index.html#model">Model</a>
-            <a href="index.html#faq">FAQs</a>
-            <a href="index.html#contact">Contact</a>
-          </div>
-          <div class="footer__col">
-            <h4>Use Cases</h4>
-            <a href="index.html#use-cases">Draft Boards</a>
-            <a href="compare.html">Player Comparison</a>
-            <a href="index.html#use-cases">Trade Value</a>
-          </div>
-          <div class="footer__col">
-            <h4>Backtests</h4>
-            <a href="runs.html">Run Ledger</a>
-            <a href="index.html#backtests">Main Paper</a>
-            <a href="index.html#backtests">2022 Holdout</a>
-            <a href="index.html#backtests">VORP Tiers</a>
-          </div>
-          <div class="footer__col">
-            <h4>Trust Centre</h4>
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms Of Service</a>
-          </div>
-        </div>
-        <div class="footer__bottom-left">
-          <div class="footer__social" aria-label="Social links">
-            <a class="social-sq" href="#" aria-label="X / Twitter">X</a>
-            <a class="social-sq" href="#" aria-label="LinkedIn">in</a>
-            <a class="social-sq" href="#" aria-label="Discord">D</a>
-            <a class="social-sq" href="#" aria-label="GitHub">gh</a>
-          </div>
-          <canvas class="dendrite footer__canvas-bl" data-dendrite data-origin="bottom-left" data-markers="1" data-growth="1200" data-density="1" data-trunk-width="3" data-stretch="1.3" width="270" height="160" aria-hidden="true"></canvas>
-        </div>
-      </div>
-      <div class="footer__side">
-        <!-- footer social row (X / LinkedIn / Discord) removed 2026-09-29 -->
-        <div class="footer__side-canvas">
-          <canvas class="dendrite footer__canvas-br" data-dendrite data-origin="bottom" data-x="0.55" data-trunks="1" data-markers="2" data-growth="1200" data-density="1.1" data-trunk-width="4" data-stretch="1.2" width="300" height="260" aria-hidden="true"></canvas>
-        </div>
-        <div class="footer__copy">&copy; 2026 DraftDB Labs, Inc</div>
-      </div>
-    </div>
-  </div>
-  <div class="footer__end"></div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script src="js/base.js"></script>
-<script src="js/home.js"></script>
-</body>
-</html>
+<!--FOOTER-->
+<footer class="db-foot"><div class="db-wrap"><a class="db-brand" href="index.html" aria-label="DraftDB home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ff5729"/><g transform="rotate(34 20 20)" stroke="#101b2b" fill="none" stroke-width="2.3"><circle cx="20" cy="20" r="18.7"/><path d="M1.5 20h37M20 1.4v37.2M6 7.6C16 12 16 28 6 32.4M34 7.6C24 12 24 28 34 32.4"/></g></svg>DraftDB</a>
+<span>Independent basketball research · 2019–2025</span>
+<div class="db-small"><button type="button" aria-haspopup="dialog" data-help="guide">Field guide</button><a href="index.html#model">Method</a><a href="https://github.com/kennynakao/draftdb">GitHub ↗</a><a href="#top">Top ↑</a></div></div></footer>
+<!--/FOOTER-->
+</body></html>
