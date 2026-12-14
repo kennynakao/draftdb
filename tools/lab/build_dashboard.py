@@ -30,6 +30,8 @@ D = {}
 means = R["means"]
 D["tiles"] = {k: dict(spearman=r3(means[k]["spearman"]), vo_pick=r1(means[k]["vo_pick"]), was=r1(means[k]["war_above_slot"]),
                       top10=r1(means[k]["top10_hits"]), sp_top=r3(means[k]["spearman_top"]),
+                      teams_was=r1(means[k].get("teams_same_subset", means["teams"])["war_above_slot"]),
+                      teams_top10=r1(means[k].get("teams_same_subset", means["teams"])["top10_hits"]),
                       teams_vo=r1(means[k].get("teams_same_subset", means["teams"])["vo_pick"]),
                       teams_sp=r3(means[k].get("teams_same_subset", means["teams"])["spearman"]))
               for k in ["teams", "model_expanding", "model_strict", "colin", "ridge_lite_cons", "consensus_multisite"]}
@@ -39,6 +41,11 @@ for y, c in R["classes"].items():
     for b in ["teams", "model_strict", "model_expanding", "colin", "ridge_lite_cons", "consensus_multisite"]:
         if b in c:
             row[b] = dict(spearman=r3(c[b]["spearman"]), vo_pick=r1(c[b]["vo_pick"]), was=r1(c[b]["war_above_slot"]), top10=c[b]["top10_hits"])
+    # A reconstructed board can cover fewer draftees than the full class.
+    if "model_expanding" in c:
+        paired = c["model_expanding"]["teams_same_subset"]
+        row["paired"] = dict(n=paired["n"], spearman=r3(paired["spearman"]), vo_pick=r1(paired["vo_pick"]),
+                             won=c["model_expanding"]["vo_pick"] > paired["vo_pick"])
     D["per_class"].append(row)
 D["baselines"] = sorted([dict(name=k, label=LABEL.get(k, k), n=means[k]["n_classes"], spearman=r3(means[k]["spearman"]),
                                teams_sp=r3(means[k]["teams_same_subset"]["spearman"]) if "teams_same_subset" in means[k] else r3(means["teams"]["spearman"]),
@@ -122,7 +129,9 @@ def clean(o):
     if isinstance(o, (np.floating, float)): return None if not np.isfinite(o) else float(o)
     if isinstance(o, (np.integer,)): return int(o)
     return o
-page = HTML.replace("/*__DATA__*/", json.dumps(clean(D), allow_nan=False, default=str))
+if HTML.count("/*__DATA__*/") != 1 or "<!--/HEADER-->" not in HTML or "<!--/FOOTER-->" not in HTML:
+    raise ValueError("The lab template needs the shared navigation and exactly one data token")
+page = HTML.replace("/*__DATA__*/", json.dumps(clean(D), allow_nan=False, default=str).replace("<", r"\u003c"))
 out = f"{C.REPO}/lab.html"
 open(out, "w").write(page)
 print("wrote", out, len(page) // 1024, "KB")

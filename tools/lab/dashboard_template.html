@@ -1,92 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>DraftDB Test Bench</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test bench — DraftDB</title>
+<meta name="description" content="Inspect an NBA draft replay, compare historical baselines and explore how follow-up time and player coverage affect results.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<link rel="stylesheet" href="css/base.css">
 <style>
 /* layout: one reading column (max 1120px); summary tiles first, then one section per question, charts beside their tables */
-:root{
-  --bg:#f5f6f8; --surface:#ffffff; --ink:#14171c; --ink2:#4d5563; --muted:#878e9a; --grid:#e4e7ec; --rule:#c9cfd9; --border:rgba(20,23,28,.10);
+.lab{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#14171c; --ink2:#4d5563; --muted:#5f6773; --grid:#e4e7ec; --rule:#c9cfd9; --border:rgba(20,23,28,.10);
   --model:#2a78d6; --teams:#eb6834; --colin:#1baf7a; --ridge:#eda100; --good:#0ca30c; --bad:#d03b3b; --soft:#eef3fa;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
-@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --bg:#111317; --surface:#191c21; --ink:#edf0f4; --ink2:#c2c7d0; --muted:#8a919c; --grid:#2a2e36; --rule:#3a404a; --border:rgba(255,255,255,.10);
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .lab{ --bg:#111317; --surface:#191c21; --ink:#edf0f4; --ink2:#c2c7d0; --muted:#a3a9b3; --grid:#2a2e36; --rule:#3a404a; --border:rgba(255,255,255,.10);
   --model:#3987e5; --teams:#d95926; --colin:#199e70; --ridge:#c98500; --good:#0ca30c; --bad:#e05a5a; --soft:#1d2635; color-scheme:dark } }
-:root[data-theme="dark"]{ --bg:#111317; --surface:#191c21; --ink:#edf0f4; --ink2:#c2c7d0; --muted:#8a919c; --grid:#2a2e36; --rule:#3a404a; --border:rgba(255,255,255,.10);
+:root[data-theme="dark"] .lab{ --bg:#111317; --surface:#191c21; --ink:#edf0f4; --ink2:#c2c7d0; --muted:#a3a9b3; --grid:#2a2e36; --rule:#3a404a; --border:rgba(255,255,255,.10);
   --model:#3987e5; --teams:#d95926; --colin:#199e70; --ridge:#c98500; --good:#0ca30c; --bad:#e05a5a; --soft:#1d2635; color-scheme:dark }
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;margin:0;
+.lab *{box-sizing:border-box}
+.lab{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;margin:0;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
-.wrap{max-width:1120px;margin:0 auto}
-h1{font-size:clamp(26px,4vw,36px);font-weight:600;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
-h2{font-size:20px;font-weight:600;margin:0 0 4px;text-wrap:balance}
-h3{font-size:15px;font-weight:600;margin:0 0 6px}
-p{margin:0 0 10px;max-width:72ch}
-.lede{color:var(--ink2);font-size:16px;max-width:76ch}
-.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
-section{margin-top:44px;padding-top:22px;border-top:1px solid var(--rule)}
-.grid{display:grid;gap:16px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
-.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
-.tile{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;min-width:0}
-.tile .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.tile .big{font-size:30px;font-weight:600;line-height:1.15;margin-top:4px}
-.tile .vs{color:var(--ink2);font-size:13.5px;margin-top:4px}
-.tile .edge{font-family:var(--mono);font-size:13px;margin-top:6px}
-.pos{color:var(--good)} .neg{color:var(--bad)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;min-width:0}
-.card h3{margin-bottom:2px}
-.note{color:var(--ink2);font-size:13.5px}
-.tbl{overflow-x:auto;min-width:0}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap;font-variant-numeric:tabular-nums}
-th{font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:right}
-th:first-child,td:first-child{text-align:left}
-td.l,th.l{text-align:left}
-tr.hl td{background:var(--soft)}
-.chip{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--border);color:var(--ink2);margin-left:6px;vertical-align:middle}
-.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin:6px 0 2px}
-svg text{font-family:var(--sans);font-size:12px;fill:var(--ink2)}
-svg .grid line{stroke:var(--grid);stroke-width:1}
-svg .axis{stroke:var(--rule);stroke-width:1}
-svg .lbl{fill:var(--muted);font-size:11.5px}
-svg .mark:hover{opacity:.85}
-.tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;z-index:9;max-width:260px}
-.check{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:start}
-.check .n{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:3px}
-.check .what{font-weight:600}
-.check .did{color:var(--ink2);font-size:13.5px}
-.caveat{border-left:3px solid var(--ridge);padding:8px 12px;background:var(--surface);border-radius:0 6px 6px 0;font-size:13.5px;color:var(--ink2)}
-.foot{margin-top:40px;color:var(--muted);font-size:12.5px}
-a{color:var(--model)}
-button.tgl{font:inherit;font-size:12.5px;padding:3px 10px;border:1px solid var(--border);background:var(--surface);color:var(--ink2);border-radius:6px;cursor:pointer}
-button.tgl:focus-visible{outline:2px solid var(--model);outline-offset:2px}
-button.tgl[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
-@media (prefers-reduced-motion:no-preference){ .tile,.card{transition:border-color .15s} }
-</style>
-<div class="wrap">
-  <p class="eyebrow">DraftDB · redraft model · scoring audit</p>
-  <h1>DraftDB Test Bench</h1>
-  <p class="lede">The 2019–2025 draft classes re-scored under the metrics Kirk asked for: a sequential redraft that takes each player once, a pick-value-weighted order score, mock-consensus and small-regression baselines, the undrafted pool, and the horizon noise of early-career WAR. Plus a local re-implementation of the engine to test what those metrics suggest changing. Generated <span id="gen"></span>.</p>
+.lab .wrap{max-width:1120px;margin:0 auto}
+.lab h1{font-size:clamp(26px,4vw,36px);font-weight:600;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+.lab h2{font-size:20px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.lab h3{font-size:15px;font-weight:600;margin:0 0 6px}
+.lab p{margin:0 0 10px;max-width:72ch}
+.lab .lede{color:var(--ink2);font-size:16px;max-width:76ch}
+.lab .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.lab section{margin-top:44px;padding-top:22px;border-top:1px solid var(--rule)}
+.lab .grid{display:grid;gap:16px}
+.lab .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.lab .g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.lab .tile{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;min-width:0}
+.lab .tile .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lab .tile .big{font-size:30px;font-weight:600;line-height:1.15;margin-top:4px}
+.lab .tile .vs{color:var(--ink2);font-size:13.5px;margin-top:4px}
+.lab .tile .edge{font-family:var(--mono);font-size:13px;margin-top:6px}
+.lab .pos{color:var(--good)} .neg{color:var(--bad)}
+.lab .card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;min-width:0}
+.lab .card h3{margin-bottom:2px}
+.lab .note{color:var(--ink2);font-size:13.5px}
+.lab .tbl{overflow-x:auto;min-width:0}
+.lab table{border-collapse:collapse;width:100%;font-size:13.5px}
+.lab th,.lab td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lab th{font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:right}
+.lab th:first-child,.lab td:first-child{text-align:left}
+.lab td.l,.lab th.l{text-align:left}
+.lab tr.hl td{background:var(--soft)}
+.lab .chip{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--border);color:var(--ink2);margin-left:6px;vertical-align:middle}
+.lab .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.lab .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin:6px 0 2px}
+.lab svg text{font-family:var(--sans);font-size:12px;fill:var(--ink2)}
+.lab svg .grid line{stroke:var(--grid);stroke-width:1}
+.lab svg .axis{stroke:var(--rule);stroke-width:1}
+.lab svg .lbl{fill:var(--muted);font-size:11.5px}
+.lab svg .mark:hover{opacity:.85}
+.lab .tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;z-index:9;max-width:260px}
+.lab .check{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:start}
+.lab .check .n{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:3px}
+.lab .check .what{font-weight:600}
+.lab .check .did{color:var(--ink2);font-size:13.5px}
+.lab .caveat{border-left:3px solid var(--ridge);padding:8px 12px;background:var(--surface);border-radius:0 6px 6px 0;font-size:13.5px;color:var(--ink2)}
+.lab .foot{margin-top:40px;color:var(--muted);font-size:12.5px}
+.lab a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.lab button.tgl{font:inherit;font-size:12.5px;padding:3px 10px;border:1px solid var(--border);background:var(--surface);color:var(--ink2);border-radius:6px;cursor:pointer}
+.lab button.tgl:focus-visible{outline:2px solid var(--model);outline-offset:2px}
+.lab button.tgl[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){ .lab .tile,.lab .card{transition:border-color .15s} }
 
+.lab .wrap{min-width:0}
+.lab .grid,.lab .check>div{min-width:0;overflow-wrap:anywhere}
+.lab .tbl:focus-visible{outline:2px solid var(--model);outline-offset:3px}
+.lab .jump-links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:20px 0}
+.lab section{scroll-margin-top:90px}
+.lab .info-btn{color:inherit;border-color:currentColor}
+.lab .foot{overflow-wrap:anywhere}
+.lab .card{overflow-wrap:anywhere}
+.lab .tip{z-index:12}
+</style>
+<link rel="stylesheet" href="css/shell.css">
+<script defer src="js/shell.js"></script>
+</head>
+<body>
+<!--HEADER-->
+<header class="db-bar" id="top">
+<a href="#main" class="db-skip">Skip to content</a><div class="db-wrap">
+<a class="db-brand" href="index.html" aria-label="DraftDB home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ff5729"/><g transform="rotate(34 20 20)" stroke="#101b2b" fill="none" stroke-width="2.3"><circle cx="20" cy="20" r="18.7"/><path d="M1.5 20h37M20 1.4v37.2M6 7.6C16 12 16 28 6 32.4M34 7.6C24 12 24 28 34 32.4"/></g></svg>DraftDB</a>
+<nav class="db-nav" id="db-nav" aria-label="Main navigation"><a href="index.html">Home</a>
+<a href="teams/index.html">Teams</a>
+<a href="compare.html">Compare</a>
+<a href="runs.html">Results</a>
+<a href="lab.html" aria-current="page">Research</a></nav>
+<button type="button" class="db-learn" aria-haspopup="dialog" data-help="guide"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 5Q6 2 1.5 4v12q4-2 8.5.5Q14 14 18.5 16V4Q14 2 10 5v11.5"/></svg>Field guide</button>
+<button class="db-menu" type="button" aria-controls="db-nav" aria-expanded="false">Menu</button></div></header>
+<!--/HEADER-->
+<main id="main" class="lab">
+<div class="wrap">
+  <p class="eyebrow">DraftDB · Historical scoring audit</p>
+  <h1>DraftDB test bench</h1>
+  <p class="lede">What changes when each player can be picked only once, earlier picks carry more weight, or the player pool includes undrafted prospects? Explore the 2019–25 classes. The original analysis ran in October 2026. This page was built on <span id="gen"></span>.</p>
+  <nav aria-label="Test bench sections" class="jump-links">
+    <a href="#sequential">Replay</a><a href="#pickvalue">Pick value</a><a href="#horizon">Seasons</a>
+    <a href="#baselines">Baselines</a><a href="#undrafted">Undrafted players</a><a href="#experiments">Experiments</a>
+    <a href="#robust">Robustness</a><a href="#methods">Methods</a>
+  </nav>
+  <noscript>JavaScript displays the charts and tables. <a href="runs.html#front-office">Read the numerical summary</a>.</noscript>
   <section id="headline">
-    <p class="eyebrow">Headline, expanding window, 7 classes</p>
+    <p class="eyebrow">Reconstructed expanding board · 7 classes</p>
     <div class="grid g4" id="tiles"></div>
-    <p class="note" style="margin-top:10px">Each tile pairs the model (expanding window, the published headline) with the real draft order on the same players. "Order accuracy" is the repo's Spearman correlation. "Pick-value order" weights every slot by the expected 5-season WAR of that pick (the curve below), so it scores the board the way a front office pays for it. "WAR above slot" is the same idea in WAR units, relative to a random order.</p>
+    <p class="note" style="margin-top:10px">Compare each result with the real draft on the same 385 players. The reconstructed board includes 2019 and omits one player per class. The <a href="runs.html#classes">official expanding result</a> uses 2020–25. <button type="button" class="info-btn" data-help="expanding" aria-label="About expanding windows">?</button> Spearman measures agreement between two rankings. <button type="button" class="info-btn" data-help="correlation" aria-label="Reading Spearman">?</button> Pick value weights the early slots more heavily. WAR above slot compares the weighted total with a random order. <button type="button" class="info-btn" data-help="war" aria-label="About WAR">?</button></p>
   </section>
 
   <section id="asks">
-    <p class="eyebrow">Kirk's notes and what was done about each</p>
+    <p class="eyebrow">What changed in this analysis</p>
     <div class="check" id="checklist"></div>
   </section>
 
   <section id="sequential">
     <p class="eyebrow">1 · Sequential redraft</p>
-    <h2>Each player can only be taken once</h2>
-    <p>The team pages compared every real pick with the model's best player still on the board, independently per pick, so one high-WAR player could be the model's answer at ten different slots. Here the real draft is replayed in pick order and the team on the clock takes the model's highest-ranked player still available. Same 385 players, different slots, so the league total is unchanged; what moves is which slots hold the WAR.</p>
+    <h2>Each player can only be taken once <button type="button" class="info-btn" data-help="replay" aria-label="How a replay works">?</button></h2>
+    <p>An earlier version of the team pages compared every real pick with the model's best player still on the board, independently per pick, so one high-WAR player could be the model's answer at ten different slots. Here the real draft is replayed in pick order and the team on the clock takes the model's highest-ranked player still available. Same 385 players, different slots, so the league total is unchanged; what moves is which slots hold the WAR.</p>
     <div class="grid g2">
       <div class="card"><h3>WAR landed by pick range, all seven classes</h3><div class="legend"><span><i class="sw" style="background:var(--teams)"></i>Real picks</span><span><i class="sw" style="background:var(--model)"></i>Model, sequential</span></div><div id="chart_bins"></div><p class="note">The model's gains are at picks 6–10 and 31–45; the teams keep the edge at picks 1–5 and in the last fifteen slots, where the players the model ranked last produced negative WAR.</p></div>
-      <div class="card"><h3>Golden State, the example from the review</h3><div id="warriors"></div></div>
+      <div class="card"><h3>Golden State replay</h3><div class="tbl" id="warriors"></div></div>
     </div>
     <div class="card" style="margin-top:16px"><h3>Every team, same slots: real picks vs the model's sequential picks <span class="chip">2019–2025, WAR to date</span></h3>
       <p class="note">"Slot value" is what those picks were expected to return under the pick-value curve; surplus is WAR minus slot value. Sorted by the model's advantage.</p>
@@ -95,19 +132,19 @@ button.tgl[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
 
   <section id="pickvalue">
     <p class="eyebrow">2 · Pick-value weighting</p>
-    <h2>A swap at picks 2 and 12 is not a swap at 40 and 45</h2>
-    <p>Spearman treats every rank swap alike. The empirical pick-value curve (isotonic fit of 5-season WAR on overall pick, 2000–2018 classes) gives each slot a weight; the value of an order is the slot-weighted WAR, scaled so the perfect order is 100 and the reverse order 0. The same curve prices each team's picks in the table above.</p>
+    <h2>Why a swap at the top matters more <button type="button" class="info-btn" data-help="slot" aria-label="About pick value">?</button></h2>
+    <p>Spearman gives moves of the same size equal weight anywhere on the board. The empirical pick-value curve (isotonic fit of 5-season WAR on overall pick, 2000–2018 classes) gives each slot a weight; the value of an order is the slot-weighted WAR, scaled so the perfect order is 100 and the reverse order 0. The same curve prices each team's picks in the table above.</p>
     <div class="grid g2">
       <div class="card"><h3>Expected 5-season WAR by pick</h3><div id="chart_curve"></div></div>
-      <div class="card"><h3>Pick-value order by class</h3><div class="legend"><span><i class="sw" style="background:var(--teams)"></i>NBA teams</span><span><i class="sw" style="background:var(--model)"></i>Model, expanding (strict for 2019)</span></div><div id="chart_vo"></div></div>
+      <div class="card"><h3>Pick-value order by class</h3><div class="legend"><span><i class="sw" style="background:var(--teams)"></i>NBA teams</span><span><i class="sw" style="background:var(--model)"></i>Reconstructed model</span></div><div id="chart_vo"></div></div>
     </div>
     <div class="card" style="margin-top:16px"><div class="tbl" id="class_tbl"></div><p class="note" id="class_note"></p></div>
   </section>
 
   <section id="horizon">
-    <p class="eyebrow">3 · Early-career WAR is noisy, and the noise is not neutral</p>
-    <h2>The real draft looks better the longer you wait</h2>
-    <p>On the 2007–2018 classes, where five seasons are complete, the real draft order correlates with first-season WAR at 0.07 and with five-season WAR at 0.32. Teams draft for years three to five; a model trained on a front-weighted label (0.85 discount per season) is judged on the seasons it was built to predict. Classes 2023–2025 are scored on one to three seasons, which favours the model.</p>
+    <p class="eyebrow">3 · How many seasons count?</p>
+    <h2>Draft rankings track WAR more closely over time <button type="button" class="info-btn" data-help="horizon" aria-label="How follow-up changes the ranking">?</button></h2>
+    <p>In 2007–18 the real draft order correlated with WAR at 0.07 after one season and 0.32 after five. The model discounts each later season by 15%. Scoring the 2023–25 classes after only one to three seasons gives less credit to late developers.</p>
     <div class="grid g2">
       <div class="card"><h3>2007–2018 classes: agreement with the final 5-season ranking, and the teams' score, by seasons observed</h3><div class="legend"><span><i class="sw" style="background:var(--colin)"></i>k-season WAR rank vs 5-season rank</span><span><i class="sw" style="background:var(--teams)"></i>Real draft order vs k-season WAR</span></div><div id="chart_hz"></div></div>
       <div class="card"><h3>2019–2021, complete windows: who leads at each horizon</h3><div class="tbl" id="hz_tbl"></div><p class="note">Order accuracy (Spearman) and pick-value order, model strict vs teams, scored on the first k seasons. In 2019 and 2020 the teams overtake the model on pick-value once four or five seasons are in; in 2021 the model holds.</p></div>
@@ -121,20 +158,20 @@ button.tgl[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
       <div class="card"><div class="tbl" id="base_tbl"></div><p class="note">Each board is scored on the players it covers; "teams" in the same row is the real draft on that same subset. Mock consensus = mean rank across the dated publisher mocks (Tankathon, CBS, ESPN best-available, NBADraft.net, Sporting News, NBA Draft Room; last Wayback capture before each draft).</p></div>
       <div class="card"><h3>Blending the model with the consensus</h3><div class="legend"><span><i class="sw" style="background:var(--model)"></i>vs mock consensus</span><span><i class="sw" style="background:var(--ridge)"></i>vs 14-feature ridge</span></div><div id="chart_blend"></div><p class="note">Spearman of a rank blend, share of model from 0 to 1, mean over the classes. A rising line to the right means the second board adds nothing once the model is in; a hump would mean it does. The ridge-plus-consensus baseline, 14 inputs fit on 2007–2018, matches the full model on pick-value order (73.1 vs 72.3) while trailing on Spearman (0.38 vs 0.50).</p></div>
     </div>
-    <div class="card" style="margin-top:16px"><h3>Partial correlations by class</h3><div class="tbl" id="partial_tbl"></div><p class="note">Model given consensus: the model's rank correlation with WAR after the consensus has been regressed out of both, and the reverse. Blind classes, reported, never used to select.</p></div>
+    <div class="card" style="margin-top:16px"><h3>Partial correlations by class</h3><div class="tbl" id="partial_tbl"></div><p class="note">Model given consensus: the model's rank correlation with WAR after the consensus has been regressed out of both, and the reverse. These are retrospective comparisons.</p></div>
   </section>
 
   <section id="undrafted">
     <p class="eyebrow">5 · Undrafted players</p>
-    <h2>Where the gems would have landed</h2>
+    <h2>Where undrafted players ranked <button type="button" class="info-btn" data-help="pool" aria-label="Who is in the pool">?</button></h2>
     <p>The vault scores drafted players only. The test files also hold the undrafted players who later reached the NBA, plus early entrants who stayed in, so the engine built here can place them on the board. Caveat: that undrafted set was assembled knowing who made the NBA, so it is enriched for success and the expanded-pool numbers are not a clean benchmark.</p>
     <div class="grid g2">
       <div class="card"><h3>Undrafted players with 2+ WAR, model rank among that class's drafted pool</h3><div class="tbl" id="gems_tbl"></div></div>
       <div class="card"><h3>Expanded pool: drafted plus the undrafted rows</h3><div class="tbl" id="und_tbl"></div><p class="note">Spearman on the full pool, with every undrafted player at pick 61 for the teams. "Undrafted in model top-n": how many of the model's first n (n = players drafted) were never drafted, and the WAR they produced.</p></div>
     </div>
-    <h2 style="margin-top:28px">5b · The clean universe: who was actually in the pool</h2>
+    <h2 style="margin-top:28px">5b · A broader estimate of the eligible pool</h2>
     <p id="clean_lede"></p>
-    <p class="note"><strong>Rule.</strong> A player is in the universe of draft Y if, before draft night, he was (a) on the league's final early-entry list for Y (the NBA's initial list minus every withdrawal release, reconciled to the league's stated counts: nba.com and pr.nba.com releases, captured 2026-10-20), college or international; or (b) a Division-I senior in season Y with at least 40% of his team's minutes and 10 games (Torvik), removing seniors who played Division-I basketball again in Y+1 (eligibility left, so not in that year's pool); or (c) a EuroLeague or EuroCup player listed at 22, the automatic international age, who had been in no earlier class and had no NBA record. Every drafted player is in by definition (the draft enumerates them; the few outside (a)–(c), G League Ignite and the like, are counted). Undrafted players enter only through (a)–(c): nothing about who later reached the NBA is used, and Torvik's post-draft <code>pick</code> column is never read. The test files' undrafted rows that the rule does not reach are dropped. Inputs: the v4.22 row where one exists, else a row rebuilt from Torvik, the RSCI lists and the Torvik-context builder (verified column by column against real rows); EuroLeague rows from the league exports. The strict engine (train 2007–2018, base recipe, fold-learned weights) scores the pool; nothing was selected on 2019–2025. Teams: every undrafted player at pick 61.</p>
+    <p class="note"><strong>Eligibility.</strong> The wider pool includes each drafted player plus players from early-entry lists, Division I seniors with at least 10 games and 40% of team minutes, and eligible 22-year-olds in EuroLeague or EuroCup. The reconstruction uses the next college season to remove returning seniors and uses actual draft membership. Those choices introduce hindsight. Domestic international leagues are incomplete. Undrafted players tie at pick 61 for the teams. The strict model uses v4.22 records or rebuilt rows from the underlying sources.</p>
     <div class="card" style="margin-top:12px"><h3>Per class</h3><div class="tbl" id="clean_tbl"></div><p class="note" id="clean_note"></p></div>
     <div class="grid g2" style="margin-top:12px">
       <div class="card"><h3>Gems found: undrafted, 2+ WAR, in the model's first 60</h3><div class="tbl" id="clean_found"></div></div>
@@ -146,7 +183,7 @@ button.tgl[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
   <section id="experiments">
     <p class="eyebrow">6 · Engine experiments</p>
     <h2>Does anything move the pick-value metric?</h2>
-    <p>A compact re-implementation of the pipeline (data v4.22, the champion's input families, international-line mask, shrinkage, shoot/prod features, Gaussian-rank label, ridge-on-top-100 + quantile XGBoost, fold-learned rank weights) run on this Mac. Selection is on the seven season-consistent walk-forward folds 2012–2018 only; the strict and expanding columns are one blind look each, reported for every variant, never used to choose.</p>
+    <p>This historical experiment recreated selected input families and training settings on v4.22 data. The CPU reference used XGBoost and ridge regression. Some GPU runs added TabICL. The 2012–18 tests approximate elapsed seasons using class years, which can include later outcomes for players who debuted late. Treat these results as exploratory.</p>
     <div class="card"><div class="tbl" id="exp_tbl"></div><p class="note" id="exp_note"></p></div>
   </section>
 
@@ -162,17 +199,25 @@ button.tgl[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
     <p class="eyebrow">Methods and limits</p>
     <div class="card note">
       <p><b>Data.</b> Public repo answers (WAR per season through 2025–26), draft history from stats.nba.com, the identity file for names, data v4.22 inputs for the engine. Horizon per class: 2019–2021 five seasons, 2022 four, 2023 three, 2024 two, 2025 one. Players who never played score 0.</p>
-      <p><b>Boards.</b> Current model strict from <code>model/board_current_2019_2025.csv</code>; the expanding board reconstructed from the team-card audit ranks (385 of 392 drafted players); Colin's strict board parsed from his README tables (393 of 413 names matched).</p>
+      <p><b>Boards.</b> Current strict board <button type="button" class="info-btn" data-help="strict" aria-label="About the strict board">?</button> from <code>model/board_current_2019_2025.csv</code>; the expanding board reconstructed from the team-card audit ranks (385 of 392 drafted players); Colin's strict board parsed from his README tables (393 of 413 names matched).</p>
       <p><b>Pick-value curve.</b> Isotonic (non-increasing) regression of 5-season WAR on overall pick for drafted players 2000–2018, lightly smoothed, floored at zero. Pick 1 ≈ 21 WAR, pick 10 ≈ 8, pick 30 ≈ 5, pick 50 ≈ 2.</p>
-      <p><b>Engine.</b> TabICL was omitted from the queue runs (15 s per fit on CPU); the XGBoost + ridge pair reproduces the box's own ablation of that pair (strict 0.44 vs 0.395, expanding 0.47 vs 0.475). Fold objectives average horizons k = 1..5 as the box does.</p>
+      <p><b>Experiments.</b> The CPU base used two learners. GPU variants with TabICL are marked A100. Fold scores average the one- through five-season horizons. The training sets and feature versions differ from the published model.</p>
       <p><b>Noise.</b> One class's Spearman has a standard error near 0.13; a seven-class mean about 0.05. Differences of two or three points between boards are inside that.</p>
     </div>
   </section>
-  <p class="foot">Built from tools/lab/evaluate_boards.py, tools/lab/engine.py and tools/lab/build_dashboard.py; outputs in experiments/lab_2026-10-19/. Names appear only for display; every computation is keyed by pid.</p>
+  <p class="foot">Explore <a href="https://github.com/kennynakao/draftdb/tree/main/tools/lab">the scoring code</a>, <a href="https://github.com/kennynakao/draftdb/tree/main/experiments/lab_2026-10-19">the archived experiment results</a> or <a href="runs.html">the published runs</a>.</p>
 </div>
 <div class="tip" id="tip"></div>
+</main>
+<!--FOOTER-->
+<footer class="db-foot"><div class="db-wrap"><a class="db-brand" href="index.html" aria-label="DraftDB home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ff5729"/><g transform="rotate(34 20 20)" stroke="#101b2b" fill="none" stroke-width="2.3"><circle cx="20" cy="20" r="18.7"/><path d="M1.5 20h37M20 1.4v37.2M6 7.6C16 12 16 28 6 32.4M34 7.6C24 12 24 28 34 32.4"/></g></svg>DraftDB</a>
+<span>Independent basketball research · 2019–2025</span>
+<div class="db-small"><button type="button" aria-haspopup="dialog" data-help="guide">Field guide</button><a href="index.html#model">Method</a><a href="https://github.com/kennynakao/draftdb">GitHub ↗</a><a href="#top">Top ↑</a></div></div></footer>
+<!--/FOOTER-->
+<script src="js/base.js"></script>
 <script id="data" type="application/json">/*__DATA__*/</script>
 <script>
+(function () {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = (id) => document.getElementById(id);
 const fmt = (x, d=1) => (x === null || x === undefined || Number.isNaN(x)) ? '–' : Number(x).toFixed(d);
@@ -184,7 +229,7 @@ const tip = $('tip');
 function showTip(e, html){ tip.innerHTML = html; tip.style.display='block'; moveTip(e); }
 function moveTip(e){ const x = e.clientX + 12, y = e.clientY + 12; tip.style.left = Math.min(x, window.innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.min(y, window.innerHeight - tip.offsetHeight - 8) + 'px'; }
 function hideTip(){ tip.style.display='none'; }
-const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const css = (v) => getComputedStyle(document.getElementById('main')).getPropertyValue(v).trim();
 
 // ---------------------------------------------------------------- tiles
 (function(){
@@ -192,8 +237,8 @@ const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v
   const tiles = [
     {lbl:'Order accuracy (Spearman)', v:fmt(m.spearman,3), vs:`teams ${fmt(m.teams_sp,3)} on the same players`, e:(m.spearman-m.teams_sp), d:3, how:'rank correlation × 1'},
     {lbl:'Pick-value order', v:fmt(m.vo_pick,1), vs:`teams ${fmt(m.teams_vo,1)} · perfect 100, random ≈ 50`, e:(m.vo_pick-m.teams_vo), d:1},
-    {lbl:'WAR above slot', v:fmt(m.was,0), vs:`teams ${fmt(D.tiles.model_expanding.was !== null ? (D.per_class.filter(r=>r.model_expanding).reduce((a,r)=>a+r.teams.was,0)/D.per_class.filter(r=>r.model_expanding).length) : t.was,0)} · WAR units, mean per class`, e:(m.was - D.per_class.filter(r=>r.model_expanding).reduce((a,r)=>a+r.teams.was,0)/D.per_class.filter(r=>r.model_expanding).length), d:0},
-    {lbl:'Top-10 hits per class', v:fmt(m.top10,1), vs:`teams ${fmt(t.top10,1)} of 10`, e:(m.top10-t.top10), d:1},
+    {lbl:'WAR above slot', v:fmt(m.was,0), vs:`teams ${fmt(m.teams_was,0)} · WAR units, mean per class`, e:m.was-m.teams_was, d:0},
+    {lbl:'Top-10 hits per class', v:fmt(m.top10,1), vs:`teams ${fmt(m.teams_top10,1)} of 10`, e:(m.top10-m.teams_top10), d:1},
   ];
   $('tiles').innerHTML = tiles.map(x => `<div class="tile"><div class="lbl">${x.lbl}</div><div class="big">${x.v}</div><div class="vs">${x.vs}</div><div class="edge ${cls(x.e)}">${sgn(x.e, x.d)} vs teams</div></div>`).join('');
 })();
@@ -203,11 +248,11 @@ const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v
   const seq = D.seq_league, w = D.warriors, pc = D.per_class;
   const nExp = D.experiments.length;
   const rows = [
-    ['Summed WAR counted the same player on several cards', `Replaced by a sequential redraft: the real draft replayed in pick order, each player taken once. Golden State goes from "${fmt(w.old_model,0)} vs ${fmt(w.old_actual,0)}" to ${fmt(w.seq.model,0)} vs ${fmt(w.seq.actual,0)} WAR at the same ${w.seq.n} slots. League-wide the model's pick beats the team's at ${seq.model_better} of ${seq.n_slots} slots and loses at ${seq.team_better}.`],
-    ['Rank swaps weighted equally', `Added a pick-value-weighted order score and a WAR-above-slot measure from an empirical pick-value curve. The model's lead over the teams falls from ${sgn(D.tiles.model_expanding.spearman - D.tiles.model_expanding.teams_sp, 2)} Spearman to ${sgn(D.tiles.model_expanding.vo_pick - D.tiles.model_expanding.teams_vo, 1)} points of pick-value order; the strict model and a 14-input ridge sit in the same band.`],
-    ['Compare against mock consensus and other baselines', `Six dated publisher mocks, their mean, the legacy consensus column, RSCI, raw production and two small ridge fits. The consensus scores ${fmt(D.tiles.consensus_multisite.spearman,2)} Spearman (teams ${fmt(D.tiles.consensus_multisite.teams_sp,2)}); the model keeps a strong partial correlation given the consensus, the consensus adds nothing given the model.`],
-    ['Only drafted players are ranked', (() => { const Cn = D.clean || {}; const ys = Object.keys(Cn); if (!ys.length) return 'The engine scores the undrafted rows too; the undrafted set is outcome-selected, so the expanded-pool numbers are indicative only.'; const m = f => ys.reduce((a,y)=>a+f(Cn[y]),0)/ys.length; return `A pre-draft universe per class built with no outcome information (the league's early-entry lists, Division-I seniors, EuroLeague 22-year-olds; ${Math.min(...ys.map(y=>Cn[y].n_scored))}–${Math.max(...ys.map(y=>Cn[y].n_scored))} players scored per class). On it the strict board ties the real draft (Spearman ${fmt(m(r=>r.sp_model),3)} vs ${fmt(m(r=>r.sp_teams),3)}, pick-value ${fmt(m(r=>r.pv_model),1)} vs ${fmt(m(r=>r.pv_teams),1)}) and would have used ${fmt(m(r=>r.und_top),0)} of 60 picks per class on players who went undrafted, who produced ${fmt(m(r=>r.und_war),1)} WAR per class against ${fmt(m(r=>r.displaced_war),1)} for the drafted players displaced. Section 5b; the earlier outcome-selected check stays in section 5.`; })()],
-    ['Early-career WAR is noisy', `Quantified on the complete classes: a one-season ranking agrees with the five-season ranking at ${fmt(D.horizon_train.war1_vs_war5,2)}, two seasons at ${fmt(D.horizon_train.war2_vs_war5,2)}, three at ${fmt(D.horizon_train.war3_vs_war5,2)}. The real draft's own score rises from ${fmt(D.horizon_train.teams_at_k1,2)} at one season to ${fmt(D.horizon_train.teams_at_k5,2)} at five, so short horizons are biased against the teams, not just noisy. ${nExp} engine variants were run on both metrics.`],
+    ['Summed WAR counted the same player on several cards', `The replay assigns each player once in pick order. Golden State goes from "${fmt(w.old_model,0)} vs ${fmt(w.old_actual,0)}" to ${fmt(w.seq.model,0)} vs ${fmt(w.seq.actual,0)} WAR at the same ${w.seq.n} slots. League-wide the model's pick beats the team's at ${seq.model_better} of ${seq.n_slots} slots and loses at ${seq.team_better}.`],
+    ['Weight picks by expected value', `Added a pick-value-weighted order score and a WAR-above-slot measure from an empirical pick-value curve. The gaps are ${sgn(D.tiles.model_expanding.spearman - D.tiles.model_expanding.teams_sp, 2)} Spearman and ${sgn(D.tiles.model_expanding.vo_pick - D.tiles.model_expanding.teams_vo, 1)} points of pick-value order; the strict model and a 14-input ridge earned similar pick-value scores.`],
+    ['Compare against mock consensus and other baselines', `Six dated publisher mocks, their mean, the legacy consensus column, RSCI, raw production and two small ridge fits. The consensus scores ${fmt(D.tiles.consensus_multisite.spearman,2)} Spearman (teams ${fmt(D.tiles.consensus_multisite.teams_sp,2)}); the model keeps a strong partial correlation given the consensus, the reverse relationship varies by class.`],
+    ['Only drafted players are ranked', (() => { const Cn = D.clean || {}; const ys = Object.keys(Cn); if (!ys.length) return 'The engine scores the undrafted rows too; the undrafted set is outcome-selected, so the expanded-pool numbers are indicative only.'; const m = f => ys.reduce((a,y)=>a+f(Cn[y]),0)/ys.length; return `A broader historical pool (the league's early-entry lists, Division-I seniors, EuroLeague 22-year-olds; ${Math.min(...ys.map(y=>Cn[y].n_scored))}–${Math.max(...ys.map(y=>Cn[y].n_scored))} players scored per class). On it the strict board trails the real draft slightly (Spearman ${fmt(m(r=>r.sp_model),3)} vs ${fmt(m(r=>r.sp_teams),3)}, pick-value ${fmt(m(r=>r.pv_model),1)} vs ${fmt(m(r=>r.pv_teams),1)}) and would have used ${fmt(m(r=>r.und_top),0)} of 60 picks per class on players who went undrafted, who produced ${fmt(m(r=>r.und_war),1)} WAR per class against ${fmt(m(r=>r.displaced_war),1)} for the drafted players displaced. Section 5b; the earlier outcome-selected check stays in section 5.`; })()],
+    ['Early-career WAR is noisy', `Quantified on the complete classes: a one-season ranking agrees with the five-season ranking at ${fmt(D.horizon_train.war1_vs_war5,2)}, two seasons at ${fmt(D.horizon_train.war2_vs_war5,2)}, three at ${fmt(D.horizon_train.war3_vs_war5,2)}. The real draft's own score rises from ${fmt(D.horizon_train.teams_at_k1,2)} at one season to ${fmt(D.horizon_train.teams_at_k5,2)} at five, so short horizons may favor early production. ${nExp} engine variants were run on both metrics.`],
   ];
   $('checklist').innerHTML = rows.map((r,i) => `<div class="n">${i+1}</div><div><div class="what">${r[0]}</div><div class="did">${r[1]}</div></div>`).join('');
 })();
@@ -271,7 +316,7 @@ groupedBars($('chart_bins'), D.seq_bins.map(b => 'picks ' + b.bin), [
 (function(){
   const w = D.warriors, s = w.seq;
   let h = `<table><thead><tr><th class="l">Method</th><th>Real picks</th><th>Model</th><th>Slot value</th></tr></thead><tbody>
-    <tr><td class="l">Team pages (best available, repeats allowed)</td><td>${fmt(w.old_actual,1)}</td><td>${fmt(w.old_model,1)}</td><td>–</td></tr>
+    <tr><td class="l">Earlier method (repeats allowed)</td><td>${fmt(w.old_actual,1)}</td><td>${fmt(w.old_model,1)}</td><td>–</td></tr>
     <tr class="hl"><td class="l">Sequential redraft, ${s.n} slots</td><td>${fmt(s.actual,1)}</td><td>${fmt(s.model,1)}</td><td>${fmt(s.slot,1)}</td></tr></tbody></table>`;
   h += `<p class="note" style="margin-top:8px">The gap halves but the verdict stands: the Warriors' picks returned ${fmt(s.actual - s.slot,0)} WAR below their slot value; the model's picks at those slots ${sgn(s.model - s.slot,0)}. Pick by pick:</p>`;
   h += `<div class="tbl"><table><thead><tr><th>Year</th><th>Pick</th><th class="l">Real pick</th><th>WAR</th><th class="l">Model's pick</th><th>WAR</th></tr></thead><tbody>`;
@@ -290,13 +335,13 @@ lineChart($('chart_curve'), D.curve.map((_, i) => i+1), [{name:'Expected 5-seaso
 (function(){
   const pc = D.per_class;
   groupedBars($('chart_vo'), pc.map(r => String(r.year)), [
-    {name:'NBA teams', color:css('--teams'), values:pc.map(r => r.teams.vo_pick)},
+    {name:'NBA teams', color:css('--teams'), values:pc.map(r => (r.paired || r.teams).vo_pick)},
     {name:'Model', color:css('--model'), values:pc.map(r => (r.model_expanding || r.model_strict).vo_pick)},
   ], {ylabel:'pick-value order, 100 = perfect', fmt:v=>fmt(v,0)});
-  $('class_tbl').innerHTML = `<table><thead><tr><th>Class</th><th>Seasons</th><th>n</th><th>Teams Sp.</th><th>Model strict Sp.</th><th>Model exp. Sp.</th><th>Colin Sp.</th><th>Teams PV</th><th>Model strict PV</th><th>Model exp. PV</th><th>Colin PV</th><th>Ridge+cons PV</th></tr></thead><tbody>` +
-    pc.map(r => { const e = r.model_expanding || {}; return `<tr><td>${r.year}</td><td>${r.k}</td><td>${r.n}</td><td>${fmt(r.teams.spearman,2)}</td><td>${fmt(r.model_strict.spearman,2)}</td><td>${fmt(e.spearman,2)}</td><td>${fmt(r.colin.spearman,2)}</td><td>${fmt(r.teams.vo_pick,1)}</td><td class="${cls(r.model_strict.vo_pick-r.teams.vo_pick)}">${fmt(r.model_strict.vo_pick,1)}</td><td class="${cls((e.vo_pick??0)-r.teams.vo_pick)}">${fmt(e.vo_pick,1)}</td><td class="${cls(r.colin.vo_pick-r.teams.vo_pick)}">${fmt(r.colin.vo_pick,1)}</td><td class="${cls(r.ridge_lite_cons.vo_pick-r.teams.vo_pick)}">${fmt(r.ridge_lite_cons.vo_pick,1)}</td></tr>`; }).join('') + '</tbody></table>';
-  const wins = pc.filter(r => r.model_expanding).filter(r => r.model_expanding.vo_pick > r.teams.vo_pick).length, tot = pc.filter(r => r.model_expanding).length;
-  $('class_note').textContent = `Sp. = Spearman, PV = pick-value order. On pick-value the expanding model beats the teams in ${wins} of ${tot} classes it covers; the two five-season classes it loses (2019, 2020) are the ones where the teams' top-five picks held up.`;
+  $('class_tbl').innerHTML = `<table><thead><tr><th>Class</th><th>Seasons</th><th>Full n</th><th>Teams Sp.</th><th>Model strict Sp.</th><th>Exp. n</th><th>Teams exp. Sp.</th><th>Model exp. Sp.</th><th>Colin Sp.</th><th>Teams PV</th><th>Model strict PV</th><th>Teams exp. PV</th><th>Model exp. PV</th><th>Colin PV</th><th>Ridge+cons PV</th></tr></thead><tbody>` +
+    pc.map(r => { const e = r.model_expanding || {}, p = r.paired || {}; return `<tr><td>${r.year}</td><td>${r.k}</td><td>${r.n}</td><td>${fmt(r.teams.spearman,2)}</td><td>${fmt(r.model_strict.spearman,2)}</td><td>${p.n ?? "–"}</td><td>${fmt(p.spearman,2)}</td><td>${fmt(e.spearman,2)}</td><td>${fmt(r.colin.spearman,2)}</td><td>${fmt(r.teams.vo_pick,1)}</td><td class="${cls(r.model_strict.vo_pick-r.teams.vo_pick)}">${fmt(r.model_strict.vo_pick,1)}</td><td>${fmt(p.vo_pick,1)}</td><td class="${cls((e.vo_pick??0)-p.vo_pick)}">${fmt(e.vo_pick,1)}</td><td class="${cls(r.colin.vo_pick-r.teams.vo_pick)}">${fmt(r.colin.vo_pick,1)}</td><td class="${cls(r.ridge_lite_cons.vo_pick-r.teams.vo_pick)}">${fmt(r.ridge_lite_cons.vo_pick,1)}</td></tr>`; }).join('') + '</tbody></table>';
+  const wins = pc.filter(r => r.model_expanding).filter(r => r.paired.won).length, tot = pc.filter(r => r.model_expanding).length;
+  $('class_note').textContent = `Sp. means Spearman correlation. PV means pick-value order. Exp. shows the reconstructed subset and its matching draft baseline. The model leads on pick value in ${wins} of ${tot} reconstructed classes.`;
 })();
 
 // ---------------------------------------------------------------- horizon
@@ -372,4 +417,13 @@ lineChart($('chart_curve'), D.curve.map((_, i) => i+1), [{name:'Expected 5-seaso
   $('boot_tbl').innerHTML = `<table><thead><tr><th>Class</th><th>Δ Spearman 95% CI</th><th>P(model &gt; teams)</th><th>Δ pick-value 95% CI</th><th>P(model &gt; teams)</th></tr></thead><tbody>` +
     yrs.map((y,i) => `<tr><td>${y}</td><td class="${bs[i]&&bs[i].lo>0?'pos':''}">${bs[i]?`${sgn(bs[i].lo,2)} to ${sgn(bs[i].hi,2)}`:'–'}</td><td>${bs[i]?fmt(bs[i].p,2):'–'}</td><td class="${bv[i]&&bv[i].lo>0?'pos':''}">${bv[i]?`${sgn(bv[i].lo,1)} to ${sgn(bv[i].hi,1)}`:'–'}</td><td>${bv[i]?fmt(bv[i].p,2):'–'}</td></tr>`).join('') + '</tbody></table>';
 })();
+document.querySelectorAll('.lab .tbl').forEach(function (el) {
+  el.tabIndex=0;
+  el.setAttribute('role','region');
+  const title=el.closest('.card').querySelector('h3') || el.closest('section').querySelector('h2,.eyebrow');
+  el.setAttribute('aria-label',title ? title.textContent : 'Results table');
+});
+})();
 </script>
+</body>
+</html>
