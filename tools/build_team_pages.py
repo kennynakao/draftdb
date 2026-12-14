@@ -1,1162 +1,494 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""DraftDB — build the 30 NBA team pages from data/team_cards.json.
+"""Render the historical replay in data/team_cards.json as accessible static HTML.
 
-The cards come from a sequential redraft (data/build_team_cards_sequential.py): the
-real draft is replayed in overall-pick order, the team on the clock takes the model's
-highest-ranked player still available, and every player is taken exactly once. The
-pages therefore compare the team's pick with the model's pick at the same slot, and
-add the expected WAR of the slot (the 2000-2018 pick-value curve) as a yardstick.
-
-Rewrites, for every team present in the dataset:
-
-    site/teams/<slug>.html      one page per franchise, its own accent colour
-    site/teams/index.html       the league index
-
-Standard library only, no build step: the files written here are the files
-Vercel serves. Each page keeps the site chrome (announcement bar, nav, footer),
-the fonts, css/base.css + css/team.css, and the accent colour already used by
-that team's page.
-
-Usage
------
-    # real data, in place
     python3 tools/build_team_pages.py
-
-    # develop against the mock fixture, into a throwaway directory
-    python3 tools/build_team_pages.py \
-        --data data/team_cards.mock.json \
-        --out  tools/_preview \
-        --asset-prefix ../../
+    python3 tools/build_team_pages.py --data data/team_cards.mock.json --out tools/_preview --asset-prefix ../../
 """
-
-from __future__ import annotations
-
 import argparse
+import csv
 import html
+from html.parser import HTMLParser
 import json
-import os
+from pathlib import Path
 import re
-import sys
-from datetime import date
+from collections import Counter
+from decimal import Decimal
 
-YEARS = (2019, 2020, 2021, 2022, 2023, 2024, 2025)
-
-SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-# slug, city, nickname, fallback accent (the colour each placeholder page shipped
-# with). The accent actually used is re-read from the page being replaced, so a
-# hand-tweaked colour survives a rebuild; this table is only the fallback.
-TEAMS = [
-    ("atlanta-hawks",          "Atlanta",       "Hawks",        "#E03A3E"),
-    ("boston-celtics",         "Boston",        "Celtics",      "#007A33"),
-    ("brooklyn-nets",          "Brooklyn",      "Nets",         "#FFFFFF"),
-    ("charlotte-hornets",      "Charlotte",     "Hornets",      "#1D1160"),
-    ("chicago-bulls",          "Chicago",       "Bulls",        "#CE1141"),
-    ("cleveland-cavaliers",    "Cleveland",     "Cavaliers",    "#860038"),
-    ("dallas-mavericks",       "Dallas",        "Mavericks",    "#0053BC"),
-    ("denver-nuggets",         "Denver",        "Nuggets",      "#0E2240"),
-    ("detroit-pistons",        "Detroit",       "Pistons",      "#C8102E"),
-    ("golden-state-warriors",  "Golden State",  "Warriors",     "#1D428A"),
-    ("houston-rockets",        "Houston",       "Rockets",      "#CE1141"),
-    ("indiana-pacers",         "Indiana",       "Pacers",       "#002D62"),
-    ("la-clippers",            "LA",            "Clippers",     "#C8102E"),
-    ("los-angeles-lakers",     "Los Angeles",   "Lakers",       "#552583"),
-    ("memphis-grizzlies",      "Memphis",       "Grizzlies",    "#5D76A9"),
-    ("miami-heat",             "Miami",         "Heat",         "#98002E"),
-    ("milwaukee-bucks",        "Milwaukee",     "Bucks",        "#00471B"),
-    ("minnesota-timberwolves", "Minnesota",     "Timberwolves", "#0C2340"),
-    ("new-orleans-pelicans",   "New Orleans",   "Pelicans",     "#0C2340"),
-    ("new-york-knicks",        "New York",      "Knicks",       "#006BB6"),
-    ("oklahoma-city-thunder",  "Oklahoma City", "Thunder",      "#007AC1"),
-    ("orlando-magic",          "Orlando",       "Magic",        "#0077C0"),
-    ("philadelphia-76ers",     "Philadelphia",  "76ers",        "#006BB6"),
-    ("phoenix-suns",           "Phoenix",       "Suns",         "#1D1160"),
-    ("portland-trail-blazers", "Portland",      "Trail Blazers","#E03A3E"),
-    ("sacramento-kings",       "Sacramento",    "Kings",        "#5A2D81"),
-    ("san-antonio-spurs",      "San Antonio",   "Spurs",        "#C4CED4"),
-    ("toronto-raptors",        "Toronto",       "Raptors",      "#CE1141"),
-    ("utah-jazz",              "Utah",          "Jazz",         "#002B5C"),
-    ("washington-wizards",     "Washington",    "Wizards",      "#002B5C"),
-]
-TEAM_BY_SLUG = {t[0]: t for t in TEAMS}
-
-INDEX_ACCENT = "#a855f7"          # the teams index keeps the DraftDB purple
-
-REPO_SITE = "https://github.com/Spoofyy-1/draftdb"
-REPO_DATA = "https://github.com/Spoofyy-1/DraftDB-Data"
-
-DASH = "&mdash;"
-
-
-# --------------------------------------------------------------------------
-# formatting helpers — nothing here may ever emit "None" or "nan"
-# --------------------------------------------------------------------------
-
-BAD_STRINGS = {"", "none", "nan", "null", "undefined", "n/a", "na", "-", "--"}
-
-
-def esc(value, dash=DASH):
-    """Escape a value for HTML text. Missing / junk values become an em dash."""
-    if value is None:
-        return dash
-    if isinstance(value, float) and value != value:          # NaN
-        return dash
-    s = str(value).strip()
-    if s.lower() in BAD_STRINGS:
-        return dash
-    return html.escape(s, quote=True)
-
-
-def attr(value):
-    """Escape a value for an HTML attribute (missing -> empty string)."""
-    if value is None:
-        return ""
-    return html.escape(str(value), quote=True)
-
-
-def to_num(value):
-    """Return a finite float, or None for anything that is not a real number."""
-    if value is None or isinstance(value, bool):
-        return None
-    if isinstance(value, (int, float)):
-        v = float(value)
-    elif isinstance(value, str):
-        s = value.strip().replace(",", "")
-        if s.lower() in BAD_STRINGS:
-            return None
-        try:
-            v = float(s)
-        except ValueError:
-            return None
-    else:
-        return None
-    if v != v or v in (float("inf"), float("-inf")):
-        return None
-    return v
-
-
-def war(value, dash=DASH):
-    """WAR, one decimal."""
-    v = to_num(value)
-    if v is None:
-        return dash
-    if abs(v) < 0.05:
-        v = 0.0
-    return "{:.1f}".format(v)
-
-
-def delta(value, dash=DASH):
-    """A WAR difference, one decimal, always signed."""
-    v = to_num(value)
-    if v is None:
-        return dash
-    if abs(v) < 0.05:
-        return "0.0"
-    return "{:+.1f}".format(v)
-
-
-def whole(value, dash=DASH):
-    """An integer count, thousands-separated."""
-    v = to_num(value)
-    return dash if v is None else "{:,.0f}".format(v)
-
-
-def pct(value, dash=DASH):
-    v = to_num(value)
-    return dash if v is None else "{:.1f}%".format(v)
-
-
-def ordinal(value, dash=DASH):
-    v = to_num(value)
-    if v is None:
-        return dash
-    n = int(round(v))
-    if 10 <= abs(n) % 100 <= 20:
-        suffix = "th"
-    else:
-        suffix = {1: "st", 2: "nd", 3: "rd"}.get(abs(n) % 10, "th")
-    return "{}{}".format(n, suffix)
-
-
-def rank_text(value):
-    """A within-class model rank, or the honest 'not scored'."""
-    v = to_num(value)
-    if v is None:
-        return "not scored"
-    return "No.&nbsp;{:.0f}".format(v)
-
-
-def plural(n, one, many=None):
-    many = many if many is not None else one + "s"
-    return one if n == 1 else many
-
-
-def iso_date(value):
-    """Normalise the dataset's `generated` field to YYYY-MM-DD."""
-    s = "" if value is None else str(value).strip()
-    m = re.match(r"(\d{4}-\d{2}-\d{2})", s)
-    if m:
-        return m.group(1)
-    return date.today().isoformat()
-
-
-HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
-ACCENT_IN_FILE_RE = re.compile(r"--accent:\s*(#[0-9A-Fa-f]{6})")
-
-
-def read_accent(path, fallback):
-    """Re-use the accent already on disk so a hand-edited colour survives."""
-    try:
-        with open(path, "r", encoding="utf-8") as fh:
-            head = fh.read(4000)
-    except (OSError, UnicodeDecodeError):
-        return fallback
-    m = ACCENT_IN_FILE_RE.search(head)
-    if m and HEX_RE.match(m.group(1)):
-        return m.group(1)
-    return fallback
-
-
-# --------------------------------------------------------------------------
-# shared chrome
-# --------------------------------------------------------------------------
-
-FONTS = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    '<link href="https://fonts.googleapis.com/css2?family=Geist+Pixel&family=Inter:wght@300;400;500;600'
-    '&family=JetBrains+Mono:wght@400;500&family=Fragment+Mono&display=swap" rel="stylesheet">'
-)
-
-
-def logo_svg(accent, size):
-    return (
-        '<svg viewBox="0 0 40 40" width="{s}" height="{s}" aria-hidden="true" focusable="false">'
-        '<rect x="2" y="2" width="16" height="16" fill="#fff"/>'
-        '<path d="M22 2h10v4h4v4h2v8H22z" fill="#fff"/>'
-        '<path d="M2 22h16v16h-8v-2H6v-4H4v-4H2z" fill="#fff"/>'
-        '<rect x="22" y="22" width="16" height="16" fill="#fff"/>'
-        '<rect x="18" y="18" width="4" height="4" fill="{a}"/></svg>'
-    ).format(s=size, a=accent)
-
-
-def page_head(title, description, accent, prefix):
-    return "\n".join([
-        "<!DOCTYPE html>",
-        '<html lang="en">',
-        "<head>",
-        '<meta charset="utf-8">',
-        '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        "<title>{} — DraftDB</title>".format(title),
-        '<meta name="description" content="{}">'.format(description),
-        FONTS,
-        '<link rel="stylesheet" href="{}css/base.css">'.format(prefix),
-        '<link rel="stylesheet" href="{}css/team.css">'.format(prefix),
-        "<style>",
-        "  :root{{--accent:{a};--accent-soft:{a}1f;--accent-line:{a}8c}}".format(a=accent),
-        "  .btn--accent{background:var(--accent);border-color:var(--accent);color:#fff}",
-        "  .btn--accent:hover{filter:brightness(1.12)}",
-        "  .chip{color:#fff}",
-        "  ::selection{background:var(--accent);color:#fff}",
-        "</style>",
-        "</head>",
-        "<body>",
-    ])
-
-
-def chrome_header(accent, prefix):
-    p = prefix
-    return """
-<div class="announce" role="region" aria-label="Announcement">
-  <span class="chip">Announcement</span>
-  <span class="announce__text">DraftDB 2026 class projections are live.</span>
-  <a class="announce__link" href="{p}index.html#model">View methodology &#8599;</a>
-</div>
-<header class="nav" id="top">
-  <div class="nav__inner">
-    <a class="nav__logo" href="{p}index.html" aria-label="DraftDB home">{logo}<span class="wordmark">DraftDB</span></a>
-    <nav class="nav__links" aria-label="Primary">
-      <a href="{p}index.html#model">Model</a>
-      <a href="{p}index.html#backtests">Backtests</a>
-      <a href="{p}runs.html">Runs</a>
-      <a href="{p}compare.html">Compare</a>
-      <a href="{p}index.html#use-cases">Use Cases</a>
-      <a href="index.html" class="nav__link is-active">Teams</a>
-      <a href="{p}index.html#docs">Documentation</a>
-    </nav>
-    <button class="nav__menu-btn" type="button" aria-controls="primary-links" aria-expanded="false"><span class="m">Menu</span><span class="x">Close</span></button>
-    <div class="nav__actions btn-group">
-      <a class="btn btn--dark btn--sm" href="#">Log In</a>
-      <a class="btn btn--primary btn--sm" href="#">Sign Up</a>
-    </div>
-  </div>
-</header>
-""".format(p=p, logo=logo_svg(accent, 30)).strip("\n")
-
-
-def chrome_footer(accent, prefix, generated, data_name):
-    return """
-<footer class="footer" id="contact">
-  <div class="frame">
-    <div class="container" style="padding:44px 0 40px">
-      <a class="nav__logo" href="{p}index.html" aria-label="DraftDB home">{logo}<span class="wordmark">DraftDB</span></a>
-      <p class="footer__tag" style="margin-top:18px">Draft smarter with AI.</p>
-      <div class="divider-list" style="justify-content:flex-start;margin-top:22px">
-        <a class="link" href="{p}index.html#model">Model</a>
-        <a class="link" href="{p}index.html#backtests">Backtests</a>
-        <a class="link" href="{p}runs.html">Runs</a>
-        <a class="link" href="{p}compare.html">Compare</a>
-        <a class="link" href="index.html">Teams</a>
-      </div>
-      <div style="margin-top:26px;font-size:14px;color:var(--text-2)">&copy; 2026 DraftDB Labs, Inc</div>
-      <div class="footer__gen">Generated from {data} on {gen}</div>
-    </div>
-  </div>
-  <div class="footer__end"></div>
-</footer>
-
-<script src="{p}js/base.js"></script>
-</body>
-</html>
-""".format(p=prefix, logo=logo_svg(accent, 32), gen=esc(generated), data=esc(data_name)).strip("\n")
-
-
-# --------------------------------------------------------------------------
-# page content
-# --------------------------------------------------------------------------
-
-VERDICTS = {
-    "model": ("pickcard--model", "Model&rsquo;s pick outperformed"),
-    "team":  ("pickcard--team",  "Team&rsquo;s pick outperformed"),
-    "tie":   ("pickcard--tie",   "Even"),
+ROOT = Path(__file__).resolve().parents[1]
+YEARS = tuple(range(2019, 2026))
+REPO = "https://github.com/kennynakao/draftdb/blob/main/"
+# Display colors keep the primary on paper legible and preserve the accent on navy.
+PALETTES = {
+    "ATL": ("#bd2536", "#ffce4a"), "BOS": ("#006634", "#83dfa7"),
+    "BKN": ("#191d23", "#d4dee9"), "CHA": ("#291965", "#42c7cd"),
+    "CHI": ("#bd1539", "#f599a5"), "CLE": ("#790039", "#ffbc55"),
+    "DAL": ("#0053ac", "#7bcafa"), "DEN": ("#152956", "#fbc24f"),
+    "DET": ("#c02038", "#8ebcff"), "GSW": ("#20479c", "#ffce48"),
+    "HOU": ("#bd143e", "#f097ae"), "IND": ("#14345b", "#ffc54d"),
+    "LAC": ("#13316a", "#ff7d87"), "LAL": ("#552583", "#fdb927"),
+    "MEM": ("#3a5186", "#a3c4ec"), "MIA": ("#92002e", "#ffbd5f"),
+    "MIL": ("#00471b", "#e7d8ab"), "MIN": ("#153559", "#9ae35c"),
+    "NOP": ("#162940", "#f2c574"), "NYK": ("#005ba1", "#ff9e49"),
+    "OKC": ("#00629a", "#ff8d54"), "ORL": ("#00629e", "#89caff"),
+    "PHI": ("#005996", "#ff8a93"), "PHX": ("#342071", "#ff973d"),
+    "POR": ("#bd243a", "#ff8087"), "SAC": ("#562b85", "#c3aae8"),
+    "SAS": ("#1d2837", "#c4ced4"), "TOR": ("#bc1331", "#ff878d"),
+    "UTA": ("#16294a", "#ffef56"), "WAS": ("#133861", "#ff7b8e"),
 }
+EAST = set("ATL BOS BKN CHA CHI CLE DET IND MIA MIL NYK ORL PHI TOR WAS".split())
+ARROW = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'
+DOWN = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>'
+SEARCH = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>'
+CLOSE = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 5 14 14M5 19 19 5"/></svg>'
+COURT = '''<svg class="rp-court" viewBox="0 0 500 300" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+<g transform="translate(80 0)"><path d="M420 25h-78a164 164 0 0 0 0 250h78M420 96H290v108h130M398 126v48m-23-24h23"/><circle cx="290" cy="150" r="41"/><circle cx="373" cy="150" r="8"/><path d="M373 118a32 32 0 0 0 0 64m-215-204v390M158 108a42 42 0 0 0 0 84"/></g>
+</svg>'''
 
 
-def team_labels(team):
-    """(city, nickname, full name) for a team record from the dataset."""
-    slug = str(team.get("slug") or "").strip()
-    name = str(team.get("name") or "").strip()
-    row = TEAM_BY_SLUG.get(slug)
-    if row:
-        city, nick = row[1], row[2]
-        return city, nick, (name or "{} {}".format(city, nick))
-    if not name:
-        name = slug.replace("-", " ").title() or "Team"
-    parts = name.split(" ")
-    return " ".join(parts[:-1]) or name, parts[-1], name
+def esc(x):
+    return html.escape(str(x), quote=True) if x is not None and str(x).strip() else "—"
 
 
-# Under the sequential redraft the model's pick can be a lower-ranked player than the
-# team's pick only because the better-ranked one was already taken earlier in the replay,
-# which is not agreement. The old "model agreed" rule therefore stays off; the "same
-# player" case (model_choice == actual) is handled by same_player().
-AGREED_RULE_ACTIVE = False
+def decimal(x, places=1):
+    if x is None:
+        return "—"
+    target = Decimal(10) ** -places
+    x = Decimal(str(x)).quantize(target)
+    value = format(abs(x) if not x else x, f",.{places}f")
+    return value.replace("-", "−")
 
 
-def agreed_pick(actual, model):
-    """The team's pick outranked every alternative on the model's board at this slot: the model agreed with the team."""
-    ar, mr = to_num((actual or {}).get("model_rank")), to_num((model or {}).get("model_rank"))
-    if not AGREED_RULE_ACTIVE:
-        return False
-    return bool(model) and ar is not None and mr is not None and ar < mr
+def distance(a, b):
+    return decimal(abs(Decimal(str(a)) - Decimal(str(b))))
 
 
-def recount(team):
-    """Card verdicts recounted with the agreed rule (a card where the model agreed is neither a win nor a loss)."""
-    out = {"model_better": 0, "team_better": 0, "ties": 0, "agreed": 0, "n_cards": 0}
-    fr = {"model_better": 0, "team_better": 0, "ties": 0, "agreed": 0}
-    for d in team.get("drafts") or []:
-        for pick in d.get("picks") or []:
-            actual, model = pick.get("actual") or {}, pick.get("model_choice") or {}
-            if not model:
-                continue
-            out["n_cards"] += 1
-            if agreed_pick(actual, model) or same_player(actual, model):
-                key = "agreed"
-            else:
-                v = str(pick.get("verdict") or "tie").lower()
-                key = {"model": "model_better", "team": "team_better"}.get(v, "ties")
-            out[key] += 1
-            if to_num(pick.get("round")) == 1:
-                fr[key] += 1
-    out["first_round_counts"] = fr
+def team_parts(team):
+    name = team["name"]
+    n = 2 if name.endswith("Trail Blazers") else 1
+    parts = name.split()
+    return esc(" ".join(parts[:-n])), esc(" ".join(parts[-n:]))
+
+
+def conference(team):
+    return "East" if team["abbr"] in EAST else "West"
+
+
+def help_btn(k, label):
+    return f'<button class="info-btn" type="button" data-help="{k}" aria-label="{esc(label)}" aria-haspopup="dialog">?</button>'
+
+
+def help_text(k, label):
+    return f'<button class="rp-help" type="button" data-help="{k}" aria-haspopup="dialog">{esc(label)}</button>'
+
+
+def emblem(team):
+    ab = esc(team["abbr"])
+    return f'''<svg viewBox="0 0 80 80" class="rp-emblem" aria-hidden="true">
+<path fill="var(--rp-club)" d="M4 9 40 2l36 7v38Q72 63 40 78 8 63 4 47Z"/>
+<path fill="none" stroke="var(--rp-trim)" stroke-width="2.2" d="M9 13 40 7l31 6v33Q67 61 40 72 13 61 9 46Z"/>
+<path fill="none" stroke="var(--rp-trim)" stroke-width="3" d="M26 19h28M26 53h28M33 60h14"/>
+<text x="40" y="46" text-anchor="middle" fill="white" font-family="Barlow Condensed,Arial,sans-serif" font-weight="800" font-size="26" textLength="50" lengthAdjust="spacingAndGlyphs">{ab}</text></svg>'''
+
+
+def palette(team):
+    dark, light = PALETTES[team["abbr"]]
+    return f'--rp-club:{dark};--rp-trim:{light}'
+
+
+def navigation(teams, team=None):
+    if team is None:
+        return '<div class="rp-path"><a href="@ROOT@index.html">Home</a><span>/</span>Teams</div>'
+    opts = ''.join(f'<option value="{esc(t["slug"])}.html"{" selected" if team==t else ""}>{esc(t["name"])}</option>' for t in teams)
+    return f'''<div class="rp-path"><a href="index.html">All teams</a><span>/</span>{esc(team["abbr"])}
+<label class="rp-swap rp-js">Switch team {DOWN}<select aria-label="Switch team" data-switch>{opts}</select></label></div>'''
+
+
+def cumulative(teams):
+    keys = ("n_picks", "n_cards", "model_better", "team_better", "ties", "slot_value_total",
+            "team_better_agreed", "team_better_miss", "team_better_negwar", "war_model_total_pos",
+            "war_actual_total_pos", "open_pool_undrafted_picks", "open_pool_war_total", "open_pool_cards",
+            "war_actual_total", "war_model_total")
+    summaries = [t["summary"] for t in teams]
+    out = {k: round(sum(s[k] for s in summaries), 1) for k in keys if all(k in s for s in summaries)}
+    out["first_round_only"] = {k: round(sum(s["first_round_only"][k] for s in summaries), 1)
+                               for k in summaries[0]["first_round_only"]}
     return out
 
 
-def same_player(a, b):
-    pid_a, pid_b = a.get("pid"), b.get("pid")
-    if pid_a is not None and pid_b is not None and str(pid_a) == str(pid_b):
-        return True
-    na, nb = a.get("name"), b.get("name")
-    return bool(na) and bool(nb) and str(na).strip().lower() == str(nb).strip().lower()
+def bar_geometry(a, b):
+    lo, hi = min(a, b, 0), max(a, b, 0)
+    width = (hi - lo) or 1
+    base = -lo / width * 100
+    return base, [(min(base, (n - lo) / width * 100), abs(n / width * 100)) for n in [a, b]]
 
 
-def rows_html(rows):
-    items = ['      <div class="pk-row"><dt>{}</dt><dd>{}</dd></div>'.format(k, v) for k, v in rows]
-    return '    <dl class="pk-rows">\n' + "\n".join(items) + "\n    </dl>"
-
-
-def went_text(player):
-    """Where a player actually went, and to whom."""
-    pick_no = to_num(player.get("actual_pick"))
-    by = esc(player.get("drafted_by"), dash="")
-    if pick_no is not None and by:
-        return "{} overall <span class=\"q\">&middot;</span> {}".format(ordinal(pick_no), by)
-    if pick_no is not None:
-        return "{} overall".format(ordinal(pick_no))
-    return by or DASH
-
-
-def pick_card(team_name, year, pick, idx):
-    actual = pick.get("actual") or {}
-    model = pick.get("model_choice") or {}
-    best = pick.get("best_hindsight") or {}
-
-    verdict = str(pick.get("verdict") or "").strip().lower()
-    if verdict not in VERDICTS:
-        verdict = "tie"
-    css_class, verdict_label = VERDICTS[verdict]
-    if verdict == "team":
-        lr = str(pick.get("loss_reason") or "")
-        if lr == "agreed_taken_earlier":
-            verdict_label = "Team pick; model agreed"
-        elif lr == "model_miss_negwar":
-            verdict_label = "Team pick; model miss"
-
-    diff = to_num(pick.get("delta_war"))
-    if diff is None and model:
-        mw, aw = to_num(model.get("war")), to_num(actual.get("war"))
-        if mw is not None and aw is not None:
-            diff = mw - aw
-
-    is_same = bool(model) and same_player(actual, model)
-    if is_same:
-        verdict_label = "Same pick"
-    agreed = agreed_pick(actual, model) and not is_same
-    if agreed:
-        css_class, verdict_label, diff = "pickcard--agree", "Model agreed", None
-
-    pick_no = to_num(pick.get("pick"))
-    rnd = to_num(pick.get("round"))
-    anchor = "p{}-{}".format(year, int(pick_no) if pick_no is not None else "x{}".format(idx))
-
-    # ---- card header ----
-    crumbs = ['<span class="label">Pick {} overall</span>'.format(
-        "{:.0f}".format(pick_no) if pick_no is not None else DASH)]
-    if rnd is not None:
-        crumbs.append('<span class="label">Round {:.0f}</span>'.format(rnd))
-    crumbs.append('<span class="label">{} draft</span>'.format(year))
-    head = ('\n      <span class="pickcard__sep" aria-hidden="true">/</span>\n      ').join(crumbs)
-
-    # ---- left: the team's pick ----
-    left_rows = [
-        ("Overall pick", ordinal(pick_no)),
-        ("Round", "{:.0f}".format(rnd) if rnd is not None else DASH),
-        ("College or club", esc(actual.get("org"))),
-        ("WAR to date", war(actual.get("war"))),
-        ("Seasons scored", whole(actual.get("seasons_scored"))),
-        ("Model rank, {} class".format(year), rank_text(actual.get("model_rank"))),
+def scoreboard(s, label):
+    a, b = s["war_actual_total"], s["war_model_total"]
+    first = s["first_round_only"]
+    choices = [
+        ("All rounds", a, b, f'{s["n_cards"]} matched slots across the 2019–25 drafts. Higher WAR means more wins added.'),
+        ("First round", first["war_actual_total"], first["war_model_total"],
+         f'First-round results • Team wins {first["team_better"]} • DraftDB wins {first["model_better"]}. Ties are included in total WAR.'),
     ]
-    games, minutes = to_num(actual.get("games")), to_num(actual.get("minutes"))
-    left_note = ""
-    if games is not None or minutes is not None:
-        bits = []
-        if games is not None:
-            bits.append("{} {}".format(whole(games), plural(int(games), "game")))
-        if minutes is not None:
-            bits.append("{} minutes".format(whole(minutes)))
-        left_note = '\n    <p class="pk-note">{}</p>'.format(" &middot; ".join(bits))
+    if s.get("open_pool_cards") == s["n_cards"]:
+        choices.append(("Open pool", a, s["open_pool_war_total"],
+                        f'A separate replay includes undrafted players. The model took them at {s["open_pool_undrafted_picks"]} of these {s["n_cards"]} slots.'))
+    if "war_actual_total_pos" in s:
+        choices.append(("Floor at 0", s["war_actual_total_pos"], s["war_model_total_pos"],
+                        "Here every negative WAR counts as zero. This shows how much below-replacement seasons affect the gap."))
+    switches = ''.join(f'<button type="button" data-compare data-open-pool="{str(name == "Open pool").lower()}" data-team="{x}" data-model="{y}" data-note="{esc(note)}" aria-pressed="{str(i==0).lower()}">{name}</button>' for i,(name,x,y,note) in enumerate(choices))
+    zero, bars = bar_geometry(a,b)
+    def row(text, value, ix):
+        left, length = bars[ix]
+        return f'''<div class="rp-bar"><div><span>{text}</span><b>{decimal(value)}</b></div><div class="rp-track" style="--rp-zero:{zero:.4f}%"><i style="left:{left:.4f}%;width:{length:.4f}%;transform-origin:{"right" if value<0 else "left"}"></i></div></div>'''
+    return f'''<section class="rp-score" aria-label="WAR comparison">
+{COURT}<div class="rp-kicker">Wins above replacement {help_btn('war','What is WAR?')}</div>
+<div class="rp-bars" aria-live="polite" aria-atomic="true">{row(label, a, 0)}{row('DraftDB picks', b, 1)}
+<p class="rp-note">{esc(choices[0][3])}</p></div>
+<div class="rp-modes rp-js" role="group" aria-label="Choose a comparison">{switches}</div></section>'''
 
-    left = """  <section class="pickcard__side" aria-label="The {team} picked">
-    <div class="pickcard__who">The <b>{team}</b> picked</div>
-    <h3 class="pickcard__name">{name}</h3>
-{rows}{note}
-  </section>""".format(team=esc(team_name), name=esc(actual.get("name"), dash="Unknown player"),
-                       rows=rows_html(left_rows), note=left_note)
 
-    # ---- right: the model's choice ----
-    sub = ('\n    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked '
-           'player still available at this slot, each player taken once</div>')
-    if not model:
-        right_body = ('    <p class="pickcard__name">No board entry</p>\n'
-                      '    <p class="pk-note">The model has no scored board entry for this slot, '
-                      'so this pick is shown without a comparison.</p>')
-        sub = ""
-        css_class = "pickcard--tie"
-        verdict_label = "Not scored"
-        diff = None
-    elif agreed:
-        right_rows = [
-            ("Model rank, {} class".format(year), rank_text(actual.get("model_rank"))),
-            ("WAR to date", war(actual.get("war"))),
-            ("Seasons scored", whole(actual.get("seasons_scored"))),
-        ]
-        right_body = ('    <h3 class="pickcard__name">{}</h3>\n{}\n'
-                      '    <p class="pk-note">The team&rsquo;s pick was also the model&rsquo;s top-ranked player still on the board at this slot. '
-                      'Next on its board: {} (rank {}, {} WAR to date, {}).</p>').format(
-            esc(actual.get("name")), rows_html(right_rows), esc(model.get("name")),
-            rank_text(model.get("model_rank")), war(model.get("war")), went_text(model))
-    elif is_same:
-        right_rows = [
-            ("Model rank, {} class".format(year), rank_text(model.get("model_rank"))),
-            ("College or club", esc(model.get("org"))),
-            ("WAR to date", war(model.get("war"))),
-            ("Seasons scored", whole(model.get("seasons_scored"))),
-        ]
-        right_body = ('    <h3 class="pickcard__name">{}</h3>\n{}\n'
-                      '    <p class="pk-note">Same player: the model&rsquo;s board also had him as the best '
-                      'still available at this slot.</p>').format(
-            esc(model.get("name")), rows_html(right_rows))
+def score_strip(s, club):
+    a,m,even = s['team_better'],s['model_better'],s['ties']
+    n = s['n_cards']
+    segments = ''.join(f'<i style="flex:{count}"></i>' for count in (a, m, even))
+    return f'''<div class="rp-strip">
+<div><span class="rp-meta">Total picks</span><strong>{s["n_picks"]}</strong></div>
+<div><span class="rp-meta">Matched slots {help_btn("replay","How does the replay assign players?")}</span><strong>{n}</strong></div>
+<div class="rp-record"><span class="rp-meta">Who won each pick?</span>
+<div class="rp-result"><span>{club} <b>{a}</b></span><span>DraftDB <b>{m}</b></span><span>Ties <b>{even}</b></span></div>
+<div aria-hidden="true">{segments}</div></div>
+<div><span class="rp-meta">Slot value {help_btn("slot","How is slot value estimated?")}</span><strong>{decimal(s.get("slot_value_total"))} <small>WAR</small></strong></div></div>'''
+
+
+def hero(teams, team=None):
+    if team:
+        s = team["summary"]
+        city,nick = team_parts(team)
+        club = esc(team['abbr'])
+        headline = f'<h1 class="rp-name{" rp-long" if len(nick)>10 else ""}"><span>{city}</span> {nick}</h1>'
+        intro = f'<div class="rp-id">{emblem(team)}<div class="rp-kicker">{conference(team)}ern Conference<br>2019–2025 drafts</div></div>'
+        a,b = s["war_actual_total"], s["war_model_total"]
+        winner = ("The " + nick) if a>b else "DraftDB"
+        message = (f'{winner} led by <b>{distance(a,b)} WAR</b> across {s["n_cards"]} matched picks.' if a!=b else
+                   f'Both sides earned the same total WAR across {s["n_cards"]} matched picks.')
+        message += ' See who each side chose when the team was on the clock.'
+        label = club + " picks"
     else:
-        right_rows = [
-            ("Model rank, {} class".format(year), rank_text(model.get("model_rank"))),
-            ("Actually drafted", went_text(model)),
-            ("College or club", esc(model.get("org"))),
-            ("WAR to date", war(model.get("war"))),
-            ("Seasons scored", whole(model.get("seasons_scored"))),
-        ]
-        right_body = '    <h3 class="pickcard__name">{}</h3>\n{}'.format(
-            esc(model.get("name")), rows_html(right_rows))
+        s = cumulative(teams)
+        headline = '<h1 class="rp-name">Team <em>replays</em></h1>'
+        intro = f'<div class="rp-kicker"><i></i>{len(teams)} teams &nbsp; / &nbsp; 2019–2025 drafts</div>'
+        club = "Teams"
+        message = 'What if every team followed the same draft board? Compare the real picks with DraftDB’s choices, one slot at a time.'
+        label = "Team picks"
+    return f'''{navigation(teams, team)}
+<div class="rp-hero"><div class="rp-intro">{intro}{headline}
+<p>{message}</p>
+<div class="rp-links">{help_text("replay","How the replay works")} {help_text("war","What is WAR?")}</div></div>
+{scoreboard(s,label)}</div>
+{score_strip(s,club)}'''
 
-    right = """  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>{sub}
+
+def field(label, value):
+    return f'<div><dt>{label}</dt><dd>{value}</dd></div>'
+
+
+def player(p, year, model=False):
+    who = "DraftDB pick" if model else "Team pick"
+    if not p:
+        return f'<section><div class="rp-meta">{who}</div><h3>No entry</h3><p>The replay reached the end of its ranked list before this selection.</p></section>'
+    rank = f'#{p["model_rank"]}' if p.get("model_rank") else "Unranked"
+    club = field("College or club",esc(p['org']))
+    stats = field(f'{year} model rank',rank)+field("Seasons scored",esc(p.get('seasons_scored')))
+    if model:
+        draft = f'#{p["actual_pick"]} · {esc(p["drafted_by"])}' if p.get("actual_pick") else "—"
+        bottom = field("Real selection",draft)
+    elif p.get("pid") is None:
+        bottom = field("Data gap","No outcome record. The source assigns 0 WAR.")
+    elif p.get("games") is not None:
+        bottom = field("NBA playing time",f'{decimal(p["games"],0)} games · {decimal(p.get("minutes"),0)} min')
+    else:
+        bottom = ''
+    return f'''<section><div class="rp-meta">{who}</div><h3>{esc(p['name'])}</h3>
+<div class="rp-tally">{decimal(p["war"])} <small>WAR</small></div><dl>{club}{stats}{bottom}</dl></section>'''
+
+
+def outcome(p):
+    other = p.get("model_choice")
+    if not other:
+        return 'Team only', 'No model pick', 'This slot is excluded from the matched totals because there was no model pick.'
+    a = p['actual']
+    if p['verdict']=='tie':
+        if a['pid'] is not None and a['pid']==other['pid']:
+            return 'Same pick','Same pick','Both sides chose the same player.'
+        return 'Tie','Tie','The two players finished within 0.05 WAR of each other.'
+    gap = decimal(abs(p['delta_war']))
+    side = 'Team' if p["verdict"]=='team' else 'DraftDB'
+    reason = ''
+    if p.get('loss_reason')=='agreed_taken_earlier':
+        reason += ' The model also rated the team’s player highly. Another team had already taken him in the replay.'
+    elif p.get('loss_reason')=='model_miss_negwar':
+        reason += ' The model ranked the team’s player lower. Its own pick finished below replacement level.'
+    elif p.get('loss_reason')=='model_miss':
+        reason += ' The model ranked the team’s choice lower than this draft position.'
+    elif other.get("actual_pick") and other['actual_pick'] < p['pick']:
+        reason += ' The model’s player went earlier in the real draft. He was still available in the simulated order.'
+    if not reason:
+        reason = f'{esc((a if p["verdict"]=="team" else other)["name"])} recorded more wins above replacement over the seasons scored.'
+    return f'{side} +{gap}',f'{side} +{gap} WAR',reason.strip()
+
+
+def extra(p):
+    hindsight, extra_pool = p.get('best_hindsight'),p.get('open_pool_choice')
+    text = ''
+    if hindsight:
+        h = hindsight
+        text += f'''<div><div class="rp-meta">Best later pick in hindsight</div><b>{esc(h["name"])} · {decimal(h["war"])} WAR</b>
+<p>{esc(h["drafted_by"])} picked him at #{h["actual_pick"]}. He recorded the most WAR among players taken later in the real draft.</p></div>'''
+    if extra_pool:
+        q = extra_pool
+        status = f'He went #{q["actual_pick"]} in the real draft.' if q.get('actual_pick') else 'He went undrafted.'
+        text += f'''<div><div class="rp-meta">Open-pool replay</div><b>{esc(q["name"])} · {decimal(q["war"])} WAR</b>
+<p>A separate model can also take undrafted players. {status}</p></div>'''
+    return f'<div class="rp-other">{text}</div>' if text else ''
+
+
+def render_pick(p, year):
+    a,b = p['actual'], p.get('model_choice')
+    decision = p['verdict'] if b else "none"
+    brief, full, why = outcome(p)
+    slot = f'Round {p["round"]} · Pick {p["pick"]}'
+    title = f'{year} draft · {slot}'
+    value = f' · Slot value {decimal(p["slot_value"],2)} WAR' if p.get('slot_value') is not None else ''
+    def summary_player(q,who):
+        return f'<span class="rp-summary-player"><span><small>{who}</small>{esc(q["name"]) if q else "No model pick"}</span><b>{decimal(q["war"]) if q else "—"}</b></span>'
+    return f'''<article id="p{year}-{p["pick"]}" data-filter-record data-round="{p['round']}" data-result="{decision}" data-year="{year}" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#{p['pick']}</b> <small>Rd {p['round']}</small></span>
+{summary_player(a,"Team")}{summary_player(b,"DraftDB")}
+<span class="rp-edge">{brief}</span><span class="rp-open">{ARROW}</span></summary>
+<div class="rp-detail">
+<div class="rp-meta">{title}{value}</div>
+<div class="rp-versus">{player(a,year)}{player(b,year,True)}</div>
+<div class="rp-why"><b>{full}</b><p>{why}</p></div>
+{extra(p)}
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article>'''
+
+
+def year_group(d, audit):
+    y = d['year']
+    rows = d["picks"]
+    cards = [r for r in rows if r["model_choice"]]
+    if cards:
+        def total(side):
+            return decimal(sum(Decimal(str(audit.get((y,c['pick']),{}).get(side+'_war',c['actual' if side=='actual' else 'model_choice']['war']))) for c in cards))
+        desc = f'Team {total("actual")} · DraftDB {total("model")} WAR'
+    else:
+        desc = 'No matched slots' if rows else 'No picks'
+    content = ''.join(render_pick(p,y) for p in rows)
+    titles = '''<div class="rp-colheads rp-meta" aria-hidden="true"><span>Pick</span><span>Team selection <i>WAR</i></span><span>DraftDB selection <i>WAR</i></span><span>Edge</span></div>''' if rows else ''
+    return f'''<section class="rp-year" id="y{y}" aria-labelledby="y{y}-h">
+<div class="rp-year-head"><h3 id="y{y}-h">{y} <span>draft</span></h3><span>{desc}</span></div>
+{titles}{content}</section>'''
+
+
+def search_box(label):
+    return f'<label class="rp-search">{SEARCH}<input type="search" aria-label="{label}" placeholder="{label}" autocomplete="off"></label>'
+
+
+def selector(label,key,options):
+    opts = ''.join(f'<option value="{esc(value) if value else ""}">{esc(name)}</option>' for value,name in options)
+    return f'<label class="rp-select"><select aria-label="{label}" data-filter="{key}">{opts}</select>{DOWN}</label>'
+
+
+def pick_list(t,audit):
+    lookup = {d["year"]: d for d in t["drafts"]}
+    years = [lookup.get(y, {"year": y, "picks": []}) for y in reversed(YEARS)]
+    buttons = ''.join(f'<a href="#y{d["year"]}"{" class=rp-empty" if not d["picks"] else ""}>{d["year"]}</a>' for d in years)
+    yr = selector('Draft year','year',[('', 'All years')] + [(str(d['year']),d['year']) for d in years])
+    rd = selector('Draft round','round',[('', 'Both rounds'),('1','Round 1'),('2','Round 2')])
+    choices = [('team','Team ahead'),('model','DraftDB ahead'),('tie','Ties'),('none','Team only')]
+    present = {p['verdict'] if p["model_choice"] else 'none' for d in years for p in d['picks']}
+    filt = selector('Pick result','result',[('', 'All results')]+[i for i in choices if i[0] in present])
+    return f'''<section class="rp-browser" aria-labelledby="picks-h"><div class="rp-browser-top">
+<h2 id="picks-h">Pick by pick</h2><nav aria-label="Jump to a draft" class="rp-years">{buttons}</nav></div>
+<div class="rp-filters rp-js">{search_box('Find a player')}{yr}{rd}{filt}</div>
+<div class="rp-sub"><span data-count role="status">{t['summary']['n_picks']} picks</span><button type="button" class="rp-help" data-reset hidden>Clear filters</button>
+<span>Open a pick for stats and alternatives.</span></div>
+<div class="rp-no-results" hidden>No matching picks. Clear the filters or try another player.</div>
+{''.join(year_group(d,audit) for d in years)}</section>
+<dialog id="rp-dialog" class="rp-dialog" aria-labelledby="rp-modal-heading">
+<div class="rp-modal-head"><h2 id="rp-modal-heading">Pick details</h2><button type="button" data-close aria-label="Close pick details" autofocus>{CLOSE}</button></div>
+<div class="rp-modal-content"></div>
+<div class="rp-modal-foot"><button type="button" data-move="-1">{ARROW} Previous pick</button>
+<span class="rp-meta" data-place aria-live="polite"></span>
+<button type="button" data-move="1">Next pick {ARROW}</button></div>
+</dialog>'''
+
+
+def directory(teams):
+    conf = selector('Conference','conf',[('', 'Both conferences'),('East','Eastern'),('West','Western')])
+    lo,hi = min(0,*(t["summary"][k] for t in teams for k in ("war_actual_total","war_model_total"))),max(1,*(t["summary"][k] for t in teams for k in ("war_actual_total","war_model_total")))
+    zero = -lo/(hi-lo)*100
+    def team_row(t):
+        s=t["summary"]
+        a,b=s['war_actual_total'],s['war_model_total']
+        vals = (("team",a),("model",b))
+        bars = ''.join(f'<i style="left:{min(zero,(n-lo)/(hi-lo)*100):.3f}%;width:{abs(n)/(hi-lo)*100:.3f}%;transform-origin:{"right" if n<0 else "left"}"></i>' for _,n in vals)
+        return f'''<li data-filter-record data-conf="{conference(t)}" data-name="{esc(t['name'])}" data-record="{s["n_cards"]}" data-team="{a}" data-model="{b}" data-edge="{a-b}" style="{palette(t)}">
+<a href="{esc(t['slug'])}.html">
+<span class="rp-team">{emblem(t)}<span>{esc(t["name"])}<small>{conference(t)} · {s["n_cards"]} matched</small></span></span>
+<span class="rp-team-fig">{decimal(a)}</span><span class="rp-team-fig">{decimal(b)}</span>
+<span class="rp-contrast" style="--rp-zero:{zero:.3f}%" aria-hidden="true">{bars}</span>
+<span class="rp-wins">{s['team_better']} <span>/</span> {s['model_better']} <span>/</span> {s['ties']}</span>
+<span class="rp-open">{ARROW}</span></a></li>'''
+    sort = selector("Sort teams","sort",[("name","Team name"),("team","Most team WAR"),("model","Most DraftDB WAR"),("edge","Team WAR lead"),("deficit","DraftDB WAR lead"),("record","Most matched picks")])
+    return f'''<section class="rp-browser rp-directory" aria-labelledby="list-h">
+<div class="rp-browser-top"><h2 id="list-h">Find a team</h2>{help_text("slot","Why draft position matters")}</div>
+<div class="rp-filters rp-js">{search_box("Search team or city")}{conf}{sort}</div>
+<div class="rp-sub"><span role="status" data-count>{len(teams)} teams</span><button type="button" class="rp-help" data-reset hidden>Clear filters</button>
+<span>Results show team wins, DraftDB wins and ties.</span></div>
+<div class="rp-no-results" hidden>No matching teams. Try a city, nickname or team abbreviation.</div>
+<div class="rp-directory-label rp-meta"><span>Team</span><span>Team WAR</span><span>DraftDB WAR</span><span><i></i> Team &nbsp; <i></i> DraftDB</span><span>Results</span></div>
+<ul class="rp-clubs">{''.join(team_row(t) for t in teams)}</ul></section>'''
+
+
+def learn(data,s,league):
+    missed = s["n_picks"]-s["n_cards"]
+    reasons = ''
+    if 'team_better_agreed' in s:
+        reasons = f'''<details><summary>Why did the team win {s["team_better"]} {"comparison" if s["team_better"]==1 else "comparisons"}? {DOWN}</summary>
+<p>At {s["team_better_agreed"]} of those slots, a different team had already selected the real pick in the replay. At {s["team_better_negwar"]} more, DraftDB ranked the real pick lower and chose someone with negative WAR. That leaves {s["team_better_miss"]} other misses.</p></details>'''
+    extra = 'League totals add each team’s published totals. ' if league else ''
+    return f'''<section class="rp-learn" id="how" aria-labelledby="how-h">
+<div><div class="rp-kicker">Field guide</div><h2 id="how-h">Reading the results</h2>
+<p>Team credit follows the announced selection. Trades can change where a player actually suited up.</p>
+<div class="rp-links">{help_text("rank","Model rank")}{help_text("pool","Open pool")}{help_text("horizon","Seasons scored")}</div></div>
+<div class="rp-faq" id="honest">
+<details><summary>Who was still available? {DOWN}</summary><p>The replay starts from the top of the draft. At each slot it gives the team the highest-ranked player still on DraftDB’s list, then removes that player. Someone who went earlier in real life can still be available here. Each player goes once per replay.</p></details>
+<details><summary>Which picks count toward the totals? {DOWN}</summary><p>Both sides use the same {s["n_cards"]} matched slots. {str(missed)+" additional picks had no remaining player on the model board." if missed else "Every selection had a model pick."} A tie means the gap was at most 0.05 WAR. {extra}Totals and gaps can differ slightly from the displayed numbers because of rounding.</p></details>
+{reasons}
+<details><summary>What does a zero mean? {DOWN}</summary><p>A zero can mean a player contributed at replacement level, never played or had no outcome record. Missing records appear with a note in the pick details. WAR covers up to five seasons. Players drafted in 2022–25 have shorter windows, so compare players within the same draft.</p></details>
+<details><summary>What did the model use? {DOWN}</summary><p>This snapshot uses the {esc(data["boards_used"])} board. It ranks drafted players using college and international results, measurements, scouting grades and mock rankings. The open-pool replay uses a separate strict board with more eligible players, including undrafted prospects.</p><p>On the published 2020–25 expanding test, average rank correlation was 0.506 for DraftDB and 0.240 for draft order. The strict 2019–25 test scored 0.418 and 0.263. These scores describe the full ranking. Pick wins measure something different.</p>
+<p>{help_text('correlation','Rank correlation')} · {help_text('expanding','Expanding board')} · {help_text('strict','Strict board')}</p>
+<p>Model recipe · {esc(data["model"]["label"])}</p></details>
+</div></section>
+<div class="rp-source"><span>Snapshot · {esc(data["generated"])}</span><a href="{REPO}data/team_cards.json">Pick data ↗</a>
+<a href="{REPO}model/CURRENT_MODEL.json">Model settings ↗</a><a href="{REPO}docs/METRICS.md">Scoring guide ↗</a></div>'''
+
+
+def shell(out, name, prefix):
+    blocks = []
+    for key in ('HEADER','FOOTER'):
+        block='<!--'+key+'-->'
+        for p in (out/name,out/'index.html',ROOT/'teams'/name,ROOT/'teams/index.html'):
+            if p.exists():
+                match=re.search(rf'<!--{key}-->(.*?)<!--/{key}-->',p.read_text(encoding='utf-8'),re.S)
+                if match:
+                    block=match.group()
+                    if prefix!='../' and p.parent==ROOT/'teams':
+                        block=block.replace('="../',f'="{prefix}')
+                    break
+        blocks.append(block)
+    return blocks
+
+
+def render(data,t,audit,blocks,prefix):
+    teams=data['teams']
+    title=esc(t['name'])+' draft history' if t else 'Team draft replays'
+    body=(pick_list(t,audit) if t else directory(teams))
+    stats=t['summary'] if t else cumulative(teams)
+    color=palette(t) if t else '--rp-club:#101b2b;--rp-trim:#ff8a57'
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} | DraftDB</title>
+<meta name="description" content="{title} from 2019 to 2025. See the real picks alongside DraftDB’s replay, with wins above replacement, alternatives and draft context.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="@ROOT@css/shell.css">
+<link rel="stylesheet" href="@ROOT@css/team.css">
+<script defer src="@ROOT@js/shell.js"></script>
+<script defer src="@ROOT@js/team.js"></script>
+</head>
+<body>
+{blocks[0]}
+<main id="main" class="rp" style="{color}">
+{hero(teams,t)}
 {body}
-  </section>""".format(sub=sub, body=right_body)
-
-    # ---- centre badge ----
-    unit = "same player" if agreed else "WAR, model &minus; team"
-    mid = """  <div class="pickcard__mid">
-    <div class="vbadge__delta">{d}</div>
-    <div class="vbadge__unit">{unit}</div>
-    <div class="vbadge__label">{label}</div>
-  </div>""".format(d=("&#10003;" if agreed else delta(diff)), unit=unit, label=verdict_label)
-
-    # ---- hindsight foot ----
-    foot = ""
-    if best and esc(best.get("name"), dash="") :
-        tail = ""
-        bp, bby = to_num(best.get("actual_pick")), esc(best.get("drafted_by"), dash="")
-        if bp is not None and bby:
-            tail = " &middot; went {} overall to {}".format(ordinal(bp), bby)
-        elif bp is not None:
-            tail = " &middot; went {} overall".format(ordinal(bp))
-        foot = ('\n  <div class="pickcard__foot">Best available in hindsight: '
-                '<b>{name}</b> ({w} WAR){tail}</div>').format(
-            name=esc(best.get("name")), w=war(best.get("war")), tail=tail)
-
-    lr = str(pick.get("loss_reason") or "")
-    if lr == "agreed_taken_earlier" and actual.get("model_rank") is not None:
-        foot += ('\n  <div class="pickcard__foot">Why the team wins this card: the model had <b>{}</b> ranked {} in the class, '
-                 'at or above this slot; in the replay he was taken by an earlier team, so the model&rsquo;s board was right about him.</div>').format(
-            esc(actual.get("name")), rank_text(actual.get("model_rank")))
-    elif lr == "model_miss_negwar":
-        foot += ('\n  <div class="pickcard__foot">Why the team wins this card: the model ranked the team&rsquo;s pick below this slot, and its own '
-                 'pick played and produced negative WAR; floored at zero the gap is {}.</div>').format(
-            war(max(0.0, to_num(actual.get("war")) or 0.0) - max(0.0, to_num((model or {}).get("war")) or 0.0)))
-    op = pick.get("open_pool_choice") or {}
-    if op and esc(op.get("name"), dash=""):
-        if op.get("same_as_team"):
-            who = "the same player"
-        elif to_num(op.get("was_drafted")) == 1 and to_num(op.get("actual_pick")) is not None:
-            who = "<b>{}</b> ({} WAR, went {} overall)".format(esc(op.get("name")), war(op.get("war")), ordinal(to_num(op.get("actual_pick"))))
-        else:
-            who = "<b>{}</b> ({} WAR, undrafted)".format(esc(op.get("name")), war(op.get("war")))
-        foot += ('\n  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was '
-                 'actually in that year&rsquo;s pre-draft pool, each taken once: {}</div>').format(who)
-
-    return """<article class="pickcard {cls}" id="{anchor}">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      {head}
-  </header>
-  <div class="pickcard__body">
-{left}
-{mid}
-{right}
-  </div>{foot}
-</article>""".format(cls=css_class, anchor=attr(anchor), head=head, left=left, mid=mid,
-                     right=right, foot=foot)
-
-
-def year_section(team_name, year, draft):
-    """One <section class="draft-year"> — always emitted, even for a year with no pick."""
-    picks = list((draft or {}).get("picks") or [])
-    no_pick = bool((draft or {}).get("no_pick")) or not picks
-
-    if no_pick:
-        meta = "No selection"
-        body = ('    <div class="nopick"><span class="sq" aria-hidden="true"></span>'
-                'No selection in {}.</div>'.format(year))
-    else:
-        team_war = sum(to_num(p.get("actual", {}).get("war")) or 0.0 for p in picks)
-        model_war = sum(to_num((p.get("model_choice") or {}).get("war")) or 0.0 for p in picks)
-        meta = "{} {} &middot; team {} WAR &middot; model {} WAR".format(
-            len(picks), plural(len(picks), "pick"), war(team_war), war(model_war))
-        body = "\n".join(pick_card(team_name, year, p, i) for i, p in enumerate(picks))
-
-    return """<section class="draft-year frame" id="y{y}" aria-labelledby="y{y}-h">
-    <div class="container">
-      <div class="draft-year__head">
-        <h2 class="draft-year__title" id="y{y}-h">{y} draft</h2>
-        <span class="draft-year__meta">{meta}</span>
-      </div>
-{body}
-    </div>
-  </section>""".format(y=year, meta=meta, body=body)
-
-
-def hero_section(team, meta, years_with_picks):
-    city, nick, name = team_labels(team)
-    s = dict(team.get("summary") or {})
-    rc = recount(team); s.update({k: rc[k] for k in ("model_better", "team_better", "ties", "agreed")})
-    fr = dict(s.get("first_round_only") or {}); fr.update(rc["first_round_counts"])
-
-    n_picks = to_num(s.get("n_picks"))
-    n_cards = to_num(s.get("n_cards"))
-    mb, tb, ti, ag = to_num(s.get("model_better")), to_num(s.get("team_better")), to_num(s.get("ties")), to_num(s.get("agreed"))
-
-    tiles = [
-        ('WAR to date &middot; team picks', war(s.get("war_actual_total")),
-         "{} {} in the 2019&ndash;2025 drafts".format(
-             whole(n_picks), plural(int(n_picks or 0), "pick")), ""),
-        ('WAR to date &middot; model picks', war(s.get("war_model_total")),
-         "the same slots, taken in the model&rsquo;s board order", " tstat--model"),
-        ('Comparison cards', '{}<span class="sl">/</span>{}<span class="sl">/</span>{}'.format(
-            whole(mb, "0"), whole(tb, "0"), whole(ti, "0")),
-         "won by the model / by the team / even{}".format(
-             " &middot; {} where the model agreed with the team".format(whole(ag)) if (ag or 0) > 0 else ""), ""),
-        ('Slot value', war(s.get("slot_value_total")),
-         "expected WAR of those picks (2000&ndash;2018 pick-value curve)", ""),
-        ('Open-pool model picks', war(s.get("open_pool_war_total")),
-         "if the model could take anyone in the pre-draft pool: {} of {} picks on undrafted players ({} WAR)".format(
-             whole(s.get("open_pool_undrafted_picks"), "0"), whole(s.get("open_pool_cards"), "0"),
-             war(s.get("open_pool_undrafted_war"))), ""),
-    ]
-    tiles_html = "\n".join(
-        '        <div class="tstat{cls}">\n'
-        '          <div class="tstat__k">{k}</div>\n'
-        '          <div class="tstat__v">{v}</div>\n'
-        '          <div class="tstat__sub">{sub}</div>\n'
-        '        </div>'.format(cls=cls, k=k, v=v, sub=sub) for k, v, sub, cls in tiles)
-
-    first_round = ""
-    if fr:
-        first_round = (" First round only: the team&rsquo;s picks {ta} WAR against the model&rsquo;s "
-                       "{tm} WAR at the same slots, {mb} {cards} to the model and {tb} to the team.").format(
-            ta=war(fr.get("war_actual_total")), tm=war(fr.get("war_model_total")),
-            mb=whole(fr.get("model_better"), "0"),
-            cards=plural(int(to_num(fr.get("model_better")) or 0), "card"),
-            tb=whole(fr.get("team_better"), "0"))
-
-    ynav = "\n".join(
-        '        <a href="#y{y}"{cls}>{y}</a>'.format(
-            y=y, cls="" if y in years_with_picks else ' class="is-empty"') for y in YEARS)
-
-    return """<section class="team-hero frame">
-    <div class="container">
-      <div class="team-hero__eyebrow"><span class="team-swatch"></span>{name} &middot; 2019&ndash;2025 drafts</div>
-      <h1 class="team-hero__title">{name}</h1>
-      <p class="team-verdict">Across the 2019&ndash;2025 drafts the real draft was replayed in pick order, each player taken once. At the {name}{poss} own slots the model&rsquo;s pick out-produced the team&rsquo;s selection on <b>{mb} of {ncards} cards</b>; the team&rsquo;s pick did better on <b>{tb}</b>{agtxt}. At those slots the model&rsquo;s picks have <b>{model} WAR</b> to date against <b>{actual}</b> for the team&rsquo;s picks; the slots themselves were worth <b>{slot} WAR</b> under the pick-value curve. Of the <b>{tb}</b> cards the team wins, <b>{tag}</b> are picks the model also rated at or above that slot (another team took them earlier in the replay), <b>{tmiss}</b> are genuine misses and <b>{tneg}</b> are model picks who played and produced negative WAR; with WAR floored at zero the totals read {mpos} for the model against {apos} for the team. Allowed to pick from the whole pre-draft pool instead of the drafted players, the model would have spent <b>{oun} of {ocards}</b> of these picks on players nobody drafted, and its picks would total <b>{owar} WAR</b>.</p>
-      <div class="tstat-grid">
-{tiles}
-      </div>
-      <div class="team-hero__meta"><span><b>Team</b> {name}</span><span><b>Picks</b> {npicks}</span><span><b>Cards</b> {ncards}</span><span><b>Boards</b> {boards}</span><span><b>Model</b> {label}</span></div>
-      <p class="team-foot-note">{wardef}{first}</p>
-      <nav class="ynav" aria-label="Jump to a draft class">
-{ynav}
-      </nav>
-    </div>
-  </section>""".format(
-        name=esc(name), model=war(s.get("war_model_total")), actual=war(s.get("war_actual_total")),
-        slot=war(s.get("slot_value_total")),
-        tag=whole(s.get("team_better_agreed"), "0"), tmiss=whole(s.get("team_better_miss"), "0"), tneg=whole(s.get("team_better_negwar"), "0"),
-        mpos=war(s.get("war_model_total_pos")), apos=war(s.get("war_actual_total_pos")),
-        oun=whole(s.get("open_pool_undrafted_picks"), "0"), ocards=whole(s.get("open_pool_cards"), "0"),
-        owar=war(s.get("open_pool_war_total")),
-        poss=("&rsquo;" if str(name).endswith("s") else "&rsquo;s"),
-        mb=whole(mb, "0"), tb=whole(tb, "0"), agtxt=(", and on {} the model had the same player at the top of its board".format(whole(ag)) if (ag or 0) > 0 else ""),
-        tiles=tiles_html, npicks=whole(n_picks, "0"), ncards=whole(n_cards, "0"),
-        boards=esc(meta.get("boards_used")), label=esc(meta.get("model", {}).get("label")),
-        wardef=WAR_SHORT, first=first_round, ynav=ynav)
-
-
-WAR_SHORT = ("WAR to date is counted over at most a player&rsquo;s first five NBA seasons, so the "
-             "2022&ndash;2025 classes are still accruing and are only comparable within their own year.")
-
-HONEST_ITEMS = [
-    "WAR to date is counted over <b>at most a player&rsquo;s first five NBA seasons</b>. It is a running "
-    "total, not a career, and it says nothing about what either player does next.",
-    "The recent classes are scored on <b>one or two seasons</b>. Those cards will move, and some of them "
-    "will flip, as more seasons are played.",
-    "A model rank is a <b>within-class ranking of drafted players only</b>. It is an ordering of that "
-    "year&rsquo;s board, not a grade against every player in basketball, and a player with no rank was "
-    "simply not scored.",
-    "The model&rsquo;s choice is its pick in a <b>sequential redraft</b>: the draft replayed in pick order "
-    "with each player taken once, from a board built only from what was knowable before the draft. It is "
-    "not a claim that anyone knew how the careers would turn out.",
-    "<b>Early-career WAR rewards early producers.</b> On the complete 2007&ndash;2018 classes the real draft "
-    "order correlates 0.07 with first-season WAR and 0.32 with five-season WAR; teams draft for years three "
-    "to five, so cards for the 2023&ndash;2025 classes lean toward the model.",
-    "<b>The open-pool line is the model&rsquo;s weakest result.</b> Ranking the whole pre-draft pool of a class "
-    "(early entrants, Division-I seniors, EuroLeague 22-year-olds; about 650 players, built with no outcome "
-    "information), the model ties the real draft order and would spend more than half of its picks on players "
-    "nobody drafted, most of whom never played. It ranks talent; it has no notion of who is draftable.",
-    "<b>A card the team wins is not always a model miss.</b> In the league-wide replay a player goes to the first "
-    "team on the clock whose board has him highest, so a team that really took a player the model also rated above "
-    "that slot loses the card to the replay, not to the model&rsquo;s judgement. Each such card says so; the team "
-    "summary counts them apart from genuine misses and from model picks who played and produced negative WAR.",
-    "<b>A single card is noisy.</b> One pick can go either way for reasons no model or front office "
-    "could see coming. The seven-class mean is the real test; the individual cards are how you read it.",
-]
-
-
-def honest_section(meta):
-    items = list(HONEST_ITEMS)
-    definition = esc(meta.get("war_definition"), dash="")
-    if definition:
-        items.append("<b>How WAR is measured here:</b> {}".format(definition))
-    items = "\n".join(
-        '          <li><span class="sq" aria-hidden="true"></span><span>{}</span></li>'.format(t)
-        for t in items)
-    return """<section class="section--tight frame" id="honest" aria-labelledby="honest-h">
-    <div class="container">
-      <div class="honest">
-        <div class="honest__k">// Caveats //</div>
-        <h2 class="honest__h" id="honest-h">Read this honestly</h2>
-        <ul class="honest__list">
-{items}
-        </ul>
-      </div>
-    </div>
-  </section>""".format(items=items)
-
-
-def how_section(meta):
-    model = meta.get("model") or {}
-    steps = [
-        ("01", "Only what was knowable before draft night",
-         "Every input is dated before the pick: college and international box scores, physical "
-         "measurements, the dated mock-draft consensus and published scouting grades, and biography. "
-         "Nothing from a player&rsquo;s professional career reaches the model."),
-        ("02", "Trained on the 2000&ndash;2018 classes",
-         "The model learns from the drafts of 2000 through 2018. The classes on this page were never "
-         "part of that training, and no draft&rsquo;s own year or later is ever visible to it."),
-        ("03", "A gate every change has to pass",
-         "Any change to the model must clear a seven-fold walk-forward gate on 2012&ndash;2018 and then "
-         "repeat the result under shifted random seeds before its blind years are allowed to be scored."),
-        ("04", "Blind classes, sealed vault",
-         "The 2019&ndash;2025 classes are blind. They are scored through a sealed vault using three seed "
-         "sets, so the years on this page cannot be tuned against."),
-        ("05", "What the accuracy actually is",
-         "Verified order accuracy is <b>{ea}</b> on expanding boards against <b>{da}</b> for the real "
-         "draft order; on strict boards it is <b>{es}</b> against <b>{ds}</b>. This page was scored on "
-         "<b>{boards}</b> boards.".format(
-             ea=pct(model.get("expanding_accuracy")), da=pct(model.get("draft_accuracy_expanding")),
-             es=pct(model.get("strict_accuracy")), ds=pct(model.get("draft_accuracy_strict")),
-             boards=esc(meta.get("boards_used")))),
-        ("06", "Open to check",
-         'Everything is versioned on GitHub: the site and model documentation at '
-         '<a href="{site}" rel="noopener">Spoofyy-1/draftdb</a> '
-         '(<code>docs/EXPERIMENTS.md</code>, <code>model/CURRENT_MODEL.json</code>, and the board itself '
-         'in <code>model/board_current_2019_2025.csv</code>), and the collected pre-draft data and its '
-         'collectors at <a href="{data}" rel="noopener">Spoofyy-1/DraftDB-Data</a>.'.format(
-             site=REPO_SITE, data=REPO_DATA)),
-    ]
-    steps_html = "\n".join(
-        '        <div class="step">\n'
-        '          <div class="step__n">{n}</div>\n'
-        '          <div class="step__t">{t}</div>\n'
-        '          <p class="step__b">{b}</p>\n'
-        '        </div>'.format(n=n, t=t, b=b) for n, t, b in steps)
-    return """<section class="section--tight frame" id="how" aria-labelledby="how-h">
-    <div class="container">
-      <h2 class="draft-year__title" id="how-h">How DraftDB works</h2>
-      <div class="steps">
-{steps}
-      </div>
-      <p class="team-foot-note">Model on this page: <b>{label}</b>. Boards used: <b>{boards}</b>.</p>
-    </div>
-  </section>""".format(steps=steps_html, label=esc((meta.get("model") or {}).get("label")),
-                       boards=esc(meta.get("boards_used")))
-
-
-# --------------------------------------------------------------------------
-# whole pages
-# --------------------------------------------------------------------------
-
-def team_page(team, meta, accent, prefix):
-    city, nick, name = team_labels(team)
-
-    by_year = {}
-    for draft in team.get("drafts") or []:
-        y = to_num(draft.get("year"))
-        if y is not None:
-            by_year[int(y)] = draft
-    years_with_picks = set(
-        y for y, d in by_year.items() if (d.get("picks") and not d.get("no_pick")))
-
-    description = ("Every {name} pick from 2019 to 2025 beside the player DraftDB&#39;s model would have "
-                   "taken at the same slot, with WAR to date for both.").format(name=attr(name))
-
-    parts = [
-        page_head(name, description, accent, prefix),
-        "",
-        chrome_header(accent, prefix),
-        "",
-        '<main id="main">',
-        "  " + hero_section(team, meta, years_with_picks),
-    ]
-    for y in YEARS:
-        parts.append("  " + year_section(name, y, by_year.get(y)))
-    parts.append("  " + honest_section(meta))
-    parts.append("  " + how_section(meta))
-    parts.append("</main>")
-    parts.append("")
-    parts.append(chrome_footer(accent, prefix, meta["generated"], meta["data_name"]))
-    return "\n".join(parts) + "\n"
-
-
-def index_card(slug, city, nick, accent, team):
-    if team is None:
-        stats = ('      <div class="team-card__stats">\n'
-                 '        <div class="tmini"><div class="tmini__k">Team picks</div><div class="tmini__v">{d}</div></div>\n'
-                 '        <div class="tmini tmini--model"><div class="tmini__k">Model picks</div><div class="tmini__v">{d}</div></div>\n'
-                 '      </div>\n'
-                 '      <div class="team-card__cards">Not in this dataset</div>').format(d=DASH)
-    else:
-        s = dict(team.get("summary") or {}); s.update({k: v for k, v in recount(team).items() if k in ("model_better", "team_better", "ties")})
-        stats = ('      <div class="team-card__stats">\n'
-                 '        <div class="tmini"><div class="tmini__k">Team picks</div><div class="tmini__v">{ta}</div></div>\n'
-                 '        <div class="tmini tmini--model"><div class="tmini__k">Model picks</div><div class="tmini__v">{tm}</div></div>\n'
-                 '      </div>\n'
-                 '      <div class="team-card__cards">Cards: {mb} model &middot; {tb} team &middot; {ti} {tie}</div>').format(
-            ta=war(s.get("war_actual_total")), tm=war(s.get("war_model_total")),
-            mb=whole(s.get("model_better"), "0"), tb=whole(s.get("team_better"), "0"),
-            ti=whole(s.get("ties"), "0"),
-            tie=plural(int(to_num(s.get("ties")) or 0), "tie"))
-
-    return """      <a class="team-card" href="{slug}.html" style="--tc:{tc}">
-      <span class="team-card__bar"></span>
-      <div class="team-card__city">{city}</div>
-      <div class="team-card__name">{nick}</div>
-{stats}
-      <div class="team-card__go">Open team page <span class="arr">&#8594;</span></div>
-      </a>""".format(slug=attr(slug), tc=attr(accent), city=esc(city), nick=esc(nick), stats=stats)
-
-
-def index_page(doc, meta, by_slug, accents, prefix):
-    accent = accents.get("__index__", INDEX_ACCENT)
-
-    war_a = war_m = war_o = 0.0
-    mb = tb = ti = n_cards = n_picks = o_cards = o_und = 0
-    have = 0
-    for team in doc.get("teams") or []:
-        s = dict(team.get("summary") or {}); s.update({k: v for k, v in recount(team).items() if k in ("model_better", "team_better", "ties")})
-        war_a += to_num(s.get("war_actual_total")) or 0.0
-        war_m += to_num(s.get("war_model_total")) or 0.0
-        mb += int(to_num(s.get("model_better")) or 0)
-        tb += int(to_num(s.get("team_better")) or 0)
-        ti += int(to_num(s.get("ties")) or 0)
-        n_cards += int(to_num(s.get("n_cards")) or 0)
-        n_picks += int(to_num(s.get("n_picks")) or 0)
-        war_o += to_num(s.get("open_pool_war_total")) or 0.0
-        agreed_total = globals().setdefault("_agreed_total", [0, 0, 0]); agreed_total[0] += int(to_num(s.get("team_better_agreed")) or 0)
-        agreed_total[1] += int(to_num(s.get("team_better_miss")) or 0); agreed_total[2] += int(to_num(s.get("team_better_negwar")) or 0)
-        o_cards += int(to_num(s.get("open_pool_cards")) or 0)
-        o_und += int(to_num(s.get("open_pool_undrafted_picks")) or 0)
-        have += 1
-
-    tiles = [
-        ("WAR to date &middot; team picks", war(war_a),
-         "{} {} across {} {}".format(whole(n_picks), plural(n_picks, "pick"),
-                                     whole(have), plural(have, "team")), ""),
-        ("WAR to date &middot; model picks", war(war_m),
-         "the same slots, taken in the model&rsquo;s board order", " tstat--model"),
-        ("Comparison cards", '{}<span class="sl">/</span>{}<span class="sl">/</span>{}'.format(mb, tb, ti),
-         "won by the model / by the team / ties", ""),
-        ("Open-pool model picks", war(war_o),
-         "if the model could take anyone in the pre-draft pool: {} of {} picks on undrafted players".format(o_und, o_cards), ""),
-    ]
-    tiles_html = "\n".join(
-        '        <div class="tstat{cls}">\n'
-        '          <div class="tstat__k">{k}</div>\n'
-        '          <div class="tstat__v">{v}</div>\n'
-        '          <div class="tstat__sub">{sub}</div>\n'
-        '        </div>'.format(cls=cls, k=k, v=v, sub=sub) for k, v, sub, cls in tiles)
-
-    seen = set()
-    cards = []
-    for slug, city, nick, fallback in TEAMS:
-        seen.add(slug)
-        cards.append(index_card(slug, city, nick, accents.get(slug, fallback), by_slug.get(slug)))
-    for team in doc.get("teams") or []:
-        slug = str(team.get("slug") or "").strip()
-        if slug and slug not in seen:
-            city, nick, _ = team_labels(team)
-            cards.append(index_card(slug, city, nick, accents.get(slug, INDEX_ACCENT), team))
-
-    body = """<main id="main">
-  <section class="team-hero frame">
-    <div class="container">
-      <div class="team-hero__eyebrow"><span class="team-swatch"></span>30 teams &middot; 2019&ndash;2025 drafts</div>
-      <h1 class="team-hero__title">Every team&rsquo;s draft, re-run.</h1>
-      <p class="team-verdict">Across the 2019&ndash;2025 drafts the real draft was replayed in pick order with each player taken once. The model&rsquo;s pick out-produced the team&rsquo;s selection on <b>{mb} of {nc} cards</b> and the team&rsquo;s pick did better on <b>{tb}</b> ({ag} of those were picks the model also rated at or above the slot, taken by an earlier team in the replay; {mi} were genuine misses; {ng} were model picks who played and produced negative WAR). At the same slots the model&rsquo;s picks have <b>{wm} WAR</b> to date against <b>{wa}</b> for the teams&rsquo; picks. Allowed to pick from the whole pre-draft pool, the model would have spent <b>{ou} of {oc}</b> picks on players nobody drafted, for <b>{wo} WAR</b>. Open a team to see the pick-by-pick cards.</p>
-      <div class="tstat-grid">
-{tiles}
-      </div>
-      <p class="team-foot-note">{short} Boards used: <b>{boards}</b>. Model: <b>{label}</b><br>{wardef}</p>
-    </div>
-  </section>
-  <section class="section--tight frame">
-    <div class="container">
-      <div class="teams-grid">
-{cards}
-      </div>
-    </div>
-  </section>
-</main>""".format(wm=war(war_m), wa=war(war_a), mb=mb, tb=tb, nc=n_cards, tiles=tiles_html, cards="\n".join(cards),
-                  ou=o_und, oc=o_cards, wo=war(war_o),
-                  ag=globals().get("_agreed_total", [0, 0, 0])[0], mi=globals().get("_agreed_total", [0, 0, 0])[1], ng=globals().get("_agreed_total", [0, 0, 0])[2],
-                  short=WAR_SHORT, wardef=esc(meta.get("war_definition"), dash=""),
-                  boards=esc(meta.get("boards_used")),
-                  label=esc((meta.get("model") or {}).get("label")))
-
-    description = ("Every NBA team&#39;s 2019-2025 draft picks beside the players DraftDB&#39;s model "
-                   "would have taken at the same slots, with WAR to date.")
-    return "\n".join([
-        page_head("Teams", description, accent, prefix),
-        "",
-        chrome_header(accent, prefix),
-        "",
-        body,
-        "",
-        chrome_footer(accent, prefix, meta["generated"], meta["data_name"]),
-    ]) + "\n"
-
-
-# --------------------------------------------------------------------------
-# audit + validation
-# --------------------------------------------------------------------------
-
-def audit_data(doc, by_slug):
-    """Data-level warnings — reported, never silently patched."""
-    notes = []
-    missing = [slug for slug, _, _, _ in TEAMS if slug not in by_slug]
-    if missing:
-        notes.append("{} of 30 teams are absent from the dataset: {}".format(
-            len(missing), ", ".join(missing)))
-    unknown = [s for s in by_slug if s not in TEAM_BY_SLUG]
-    if unknown:
-        notes.append("slugs not in the built-in team table: {}".format(", ".join(sorted(unknown))))
-
-    sign_bad = 0
-    no_board = 0
-    off_years = set()
-    for team in doc.get("teams") or []:
-        for draft in team.get("drafts") or []:
-            y = to_num(draft.get("year"))
-            if y is not None and int(y) not in YEARS:
-                off_years.add(int(y))
-            for pick in draft.get("picks") or []:
-                if not (pick.get("model_choice") or {}):
-                    no_board += 1
-                    continue
-                d = to_num(pick.get("delta_war"))
-                v = str(pick.get("verdict") or "").lower()
-                if d is None:
-                    continue
-                if (v == "model" and d < -0.05) or (v == "team" and d > 0.05):
-                    sign_bad += 1
-    if off_years:
-        notes.append("draft years outside 2019-2025 were ignored: {}".format(
-            ", ".join(str(y) for y in sorted(off_years))))
-    return notes, sign_bad, no_board
-
-
-FORBIDDEN = [
-    (re.compile(r"\bNone\b"), "None"),
-    (re.compile(r"\bnan\b"), "nan"),
-    (re.compile(r"\bNaN\b"), "NaN"),
-    (re.compile(r"\bnull\b"), "null"),
-    (re.compile(r"\bundefined\b"), "undefined"),
-    (re.compile(r"\{\{|\}\}"), "{{ }}"),
-    (re.compile(r"%\(|%s\b"), "%-placeholder"),
-]
-
-AMP_RE = re.compile(r"&(?!(?:[a-zA-Z][a-zA-Z0-9]{1,9}|#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6});)")
-PAIRED_TAGS = ("html", "head", "body", "main", "section", "article", "div", "span", "nav",
-               "header", "footer", "dl", "dt", "dd", "ul", "li", "p", "h1", "h2", "h3", "a", "style")
-
-
-def validate(files):
-    """Structural check of the written pages. Returns (problems, stats)."""
-    problems = []
-    stats = {"pages": 0, "cards": 0, "nopick": 0, "years_ok": 0}
-
-    for path in files:
-        text = open(path, "r", encoding="utf-8").read()
-        name = os.path.basename(path)
-        stats["pages"] += 1
-        is_team_page = name != "index.html"
-
-        if not text.startswith("<!DOCTYPE html>") or not text.rstrip().endswith("</html>"):
-            problems.append("{}: document does not open with <!DOCTYPE html> and close with </html>".format(name))
-
-        if is_team_page:
-            sections = len(re.findall(r'<section class="draft-year', text))
-            if sections != len(YEARS):
-                problems.append("{}: {} draft sections, expected {}".format(name, sections, len(YEARS)))
-            else:
-                stats["years_ok"] += 1
-            for y in YEARS:
-                if 'id="y{}"'.format(y) not in text:
-                    problems.append("{}: missing anchor for {}".format(name, y))
-            stats["cards"] += len(re.findall(r'<article class="pickcard', text))
-            stats["nopick"] += len(re.findall(r'<div class="nopick"', text))
-
-        for pattern, label in FORBIDDEN:
-            hits = pattern.findall(text)
-            if hits:
-                problems.append("{}: {} occurrence(s) of the placeholder/absent-value token {!r}".format(
-                    name, len(hits), label))
-
-        body = text.split("<main", 1)[-1].split("</main>", 1)[0]
-        bad_amp = AMP_RE.findall(body)
-        if bad_amp:
-            problems.append("{}: {} unescaped '&' inside <main>".format(name, len(bad_amp)))
-
-        for tag in PAIRED_TAGS:
-            opened = len(re.findall(r"<{}\b".format(tag), text))
-            closed = len(re.findall(r"</{}>".format(tag), text))
-            if opened != closed:
-                problems.append("{}: <{}> opened {} times, closed {} times".format(
-                    name, tag, opened, closed))
-
-    return problems, stats
-
-
-# --------------------------------------------------------------------------
-# driver
-# --------------------------------------------------------------------------
-
-def build(data_path, out_dir, prefix):
-    with open(data_path, "r", encoding="utf-8") as fh:
-        doc = json.load(fh)
-    if not isinstance(doc, dict) or not isinstance(doc.get("teams"), list):
-        raise SystemExit("error: {} is not a team-cards document "
-                         "(expected an object with a \"teams\" list)".format(data_path))
-
-    data_name = os.path.relpath(os.path.abspath(data_path), SITE).replace(os.sep, "/")
-    if data_name.startswith(".."):
-        data_name = os.path.basename(data_path)
-
-    meta = {
-        "generated": iso_date(doc.get("generated")),
-        "boards_used": doc.get("boards_used"),
-        "war_definition": doc.get("war_definition"),
-        "model": doc.get("model") or {},
-        "data_name": data_name,
-    }
-
-    by_slug = {}
-    for team in doc["teams"]:
-        slug = str(team.get("slug") or "").strip()
-        if slug:
-            by_slug[slug] = team
-
-    if not os.path.isdir(out_dir):
-        os.makedirs(out_dir)
-
-    # accents come from the pages being replaced, so a hand-tuned colour survives
-    accents = {}
-    for slug, _city, _nick, fallback in TEAMS:
-        accents[slug] = read_accent(os.path.join(out_dir, slug + ".html"),
-                                    read_accent(os.path.join(SITE, "teams", slug + ".html"), fallback))
-    for slug in by_slug:
-        if slug not in accents:
-            accents[slug] = read_accent(os.path.join(out_dir, slug + ".html"), INDEX_ACCENT)
-    accents["__index__"] = read_accent(os.path.join(out_dir, "index.html"),
-                                       read_accent(os.path.join(SITE, "teams", "index.html"), INDEX_ACCENT))
-
-    written = []
-    for slug in sorted(by_slug):
-        team = by_slug[slug]
-        path = os.path.join(out_dir, slug + ".html")
-        html_text = team_page(team, meta, accents.get(slug, INDEX_ACCENT), prefix)
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(html_text)
-        written.append(path)
-
-    index_path = os.path.join(out_dir, "index.html")
-    with open(index_path, "w", encoding="utf-8") as fh:
-        fh.write(index_page(doc, meta, by_slug, accents, prefix))
-    written.append(index_path)
-
-    notes, sign_bad, no_board = audit_data(doc, by_slug)
-    return doc, meta, written, notes, sign_bad, no_board
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(
-        prog="build_team_pages.py",
-        description="Build the DraftDB team pages from data/team_cards.json.")
-    parser.add_argument("--data", default=os.path.join(SITE, "data", "team_cards.json"),
-                        help="team-cards JSON (default: site/data/team_cards.json)")
-    parser.add_argument("--out", default=os.path.join(SITE, "teams"),
-                        help="directory to write the pages into (default: site/teams)")
-    parser.add_argument("--asset-prefix", default="../",
-                        help="path from a written page back to the site root "
-                             "(default: ../ ; use ../../ for tools/_preview)")
-    args = parser.parse_args(argv)
-
-    data_path = os.path.abspath(args.data)
-    out_dir = os.path.abspath(args.out)
-    prefix = args.asset_prefix
-    if prefix and not prefix.endswith("/"):
-        prefix += "/"
-
-    if not os.path.exists(data_path):
-        sys.stderr.write(
-            "error: no dataset at {}\n"
-            "       build it first, or point --data at data/team_cards.mock.json\n".format(data_path))
-        return 2
-
-    doc, meta, written, notes, sign_bad, no_board = build(data_path, out_dir, prefix)
-    problems, stats = validate(written)
-
-    print("DraftDB team pages")
-    print("  data    {}".format(data_path))
-    print("  out     {}".format(out_dir))
-    print("  assets  {}".format(prefix or "(site root)"))
-    print("  dataset generated {} · boards {} · model {}".format(
-        meta["generated"], meta.get("boards_used") or "?",
-        (meta.get("model") or {}).get("label") or "?"))
-    print("")
-    print("FILES ({})".format(len(written)))
-    for path in written:
-        print("  {:<42} {:>8.1f} KB".format(
-            os.path.relpath(path, SITE).replace(os.sep, "/"), os.path.getsize(path) / 1024.0))
-    print("")
-    print("VALIDATION")
-    team_pages = stats["pages"] - 1
-    print("  team pages written .......... {}".format(team_pages))
-    print("  draft sections per page ..... {} of {} pages have all {} ({}-{})".format(
-        stats["years_ok"], team_pages, len(YEARS), YEARS[0], YEARS[-1]))
-    print("  comparison cards ............ {}".format(stats["cards"]))
-    print("  'no selection' rows ......... {}".format(stats["nopick"]))
-    print("  picks with no model board ... {}".format(no_board))
-    print("  verdict vs delta sign ....... {} disagreement(s)".format(sign_bad))
-    print("  placeholder / &-escape / tag-balance scan: {}".format(
-        "clean" if not problems else "{} problem(s)".format(len(problems))))
-    for problem in problems:
-        print("    ! {}".format(problem))
-    for note in notes:
-        print("  note: {}".format(note))
-    print("")
-    print("OK" if not problems else "FAILED")
-    return 0 if not problems else 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+{learn(data,stats,t is None)}
+</main>
+{blocks[1]}
+</body>
+</html>
+'''.replace('@ROOT@',esc(prefix) if prefix else '')
+
+
+class Validate(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.stack=[]
+        self.ids=set()
+
+    def handle_starttag(self,tag,attrs):
+        if tag not in 'area base br col embed hr img input link meta param source track wbr'.split():
+            self.stack.append(tag)
+        v=dict(attrs).get('id')
+        if v:
+            if v in self.ids: raise ValueError(f'Duplicate id {v}')
+            self.ids.add(v)
+
+    def handle_endtag(self,tag):
+        if not self.stack or self.stack.pop()!=tag:
+            raise ValueError(f'Unbalanced markup at {tag}')
+
+
+def build(data_file,out,prefix):
+    data=json.loads(data_file.read_text(encoding='utf-8'))
+    teams=data['teams']
+    audit={}
+    audit_file = data_file.with_name('team_cards_audit.csv')
+    if data_file.name=='team_cards.json' and audit_file.exists():
+        with audit_file.open(encoding='utf-8-sig',newline='') as f:
+            audit={(int(v["year"]),int(v['pick'])):v for v in csv.DictReader(f)}
+    pages={}
+    outcomes=Counter()
+    for t in [None]+teams:
+        name=(t['slug'] if t else 'index')+'.html'
+        if not re.fullmatch(r'[a-z0-9-]+\.html',name) or name in pages:
+            raise ValueError(f'Invalid team slug {name}')
+        content=render(data,t,audit,shell(out,name,prefix),prefix)
+        parser=Validate()
+        parser.feed(content)
+        parser.close()
+        if parser.stack: raise ValueError(f'Unclosed tags in {name}')
+        if t:
+            counts=Counter()
+            for year in YEARS:
+                if f'y{year}' not in parser.ids: raise ValueError(f'Missing {year}')
+            for d in t['drafts']:
+                for p in d['picks']:
+                    if f'p{d["year"]}-{p["pick"]}' not in parser.ids: raise ValueError('Missing slot')
+                    counts[p['verdict'] if p['model_choice'] else 'unmatched']+=1
+            summary=t['summary']
+            if sum(counts.values())!=summary['n_picks'] or sum(counts[k] for k in ['team','model','tie'])!=summary['n_cards']:
+                raise ValueError(f'Inconsistent source counts for {name}')
+            outcomes.update(counts)
+        pages[name]=content
+    out.mkdir(exist_ok=True,parents=True)
+    for name,page in pages.items():
+        (out/name).write_text(page,encoding='utf-8')
+    print(f'{len(pages)} pages, {sum(outcomes.values())} picks, {dict(outcomes)}')
+
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--data',type=Path,default=ROOT/'data/team_cards.json')
+    ap.add_argument('--out',type=Path,default=ROOT/'teams')
+    ap.add_argument('--asset-prefix',default='../')
+    args=ap.parse_args()
+    build(args.data,args.out,args.asset_prefix)

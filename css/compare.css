@@ -336,3 +336,32 @@
   .js-ready .bar__fill{width:var(--w,0%);transition:none}
   .js-ready .bar__val{opacity:1;transition:none}
 }
+
+/* The public historical cohort includes long names, gaps and varied sample sizes. */
+.cmp-guide{max-width:95ch;font-size:15px;line-height:1.6;color:var(--text-2);margin:0 0 24px}
+.cmp-guide--bottom{font-size:14px;margin:28px 0 0}
+.cmp-guide p + p{margin-top:12px}
+.cmp-guide a,.cmp-section noscript a{color:#cdabff;text-decoration:underline;text-underline-offset:3px}
+.cmp-controls,.cmp-controls .sel{min-width:0;max-width:100%}
+.cmp-controls .sel select{min-width:0;max-width:235px;text-overflow:ellipsis}
+.cmp-controls .sel :is(option,optgroup){background:#111;color:#fff}
+.cmp-controls .sel__key,.p-vtext,.bio__k,.sum__k,.verdict__value{color:#ababac}
+.cmp-section .p-name{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
+.cmp-section .avatar{display:grid;place-items:center;font-family:var(--font-pixel);font-size:30px;color:#d9c2ff;border:1px solid #7140a1;background:linear-gradient(135deg,#36234d,#17141b)}
+.cmp-section .verdict__value{color:#fff;font-size:16px}
+.cmp-section .p-charts{min-height:340px}
+.cmp-section .p-charts__right{gap:10px}
+.cmp-section .p-charts__right p,.cmp-section .p-charts__right h3{font-size:13px;color:var(--text-2)}
+.cmp-section .p-charts__right h3{font:12px var(--font-mono);text-transform:uppercase;color:#cab2ff}
+.cmp-section .p-stat__k{color:#b9b9ba}
+.cmp-section .p-stat__v.t-accent{color:#cfb3ff}
+.cmp-section .radar__axis{fill:#ededed}
+.cmp-section .radar__tick{fill:#a0a0a0}
+.cmp-section .radar__pt:focus-visible .dot{fill:var(--yellow)}
+.cmp-section .empty-chart{display:grid;min-height:170px;place-items:center;color:var(--text-2);border:1px dashed var(--line-strong);padding:22px;text-align:center}
+@media(max-width:720px){
+ .cmp-controls,.cmp-controls .sel{width:100%}
+ .cmp-controls .sel select{flex:1;max-width:none}
+ .cmp-controls .sel,.cmp-controls .sel select{height:44px}
+ .cmp-section .p-charts{min-height:auto}
+}

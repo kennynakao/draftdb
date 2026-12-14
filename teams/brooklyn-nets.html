@@ -1,978 +1,358 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brooklyn Nets — DraftDB</title>
-<meta name="description" content="Every Brooklyn Nets pick from 2019 to 2025 beside the player DraftDB&#39;s model would have taken at the same slot, with WAR to date for both.">
+<title>Brooklyn Nets draft history | DraftDB</title>
+<meta name="description" content="Brooklyn Nets draft history from 2019 to 2025. See the real picks alongside DraftDB’s replay, with wins above replacement, alternatives and draft context.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Pixel&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Fragment+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/base.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/shell.css">
 <link rel="stylesheet" href="../css/team.css">
-<style>
-  :root{--accent:#FFFFFF;--accent-soft:#FFFFFF1f;--accent-line:#FFFFFF8c}
-  .btn--accent{background:var(--accent);border-color:var(--accent);color:#fff}
-  .btn--accent:hover{filter:brightness(1.12)}
-  .chip{color:#fff}
-  ::selection{background:var(--accent);color:#fff}
-</style>
+<script defer src="../js/shell.js"></script>
+<script defer src="../js/team.js"></script>
 </head>
 <body>
-
-<div class="announce" role="region" aria-label="Announcement">
-  <span class="chip">Announcement</span>
-  <span class="announce__text">DraftDB 2026 class projections are live.</span>
-  <a class="announce__link" href="../index.html#model">View methodology &#8599;</a>
-</div>
-<header class="nav" id="top">
-  <div class="nav__inner">
-    <a class="nav__logo" href="../index.html" aria-label="DraftDB home"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><rect x="2" y="2" width="16" height="16" fill="#fff"/><path d="M22 2h10v4h4v4h2v8H22z" fill="#fff"/><path d="M2 22h16v16h-8v-2H6v-4H4v-4H2z" fill="#fff"/><rect x="22" y="22" width="16" height="16" fill="#fff"/><rect x="18" y="18" width="4" height="4" fill="#FFFFFF"/></svg><span class="wordmark">DraftDB</span></a>
-    <nav class="nav__links" aria-label="Primary">
-      <a href="../index.html#model">Model</a>
-      <a href="../index.html#backtests">Backtests</a>
-      <a href="../runs.html">Runs</a>
-      <a href="../compare.html">Compare</a>
-      <a href="../index.html#use-cases">Use Cases</a>
-      <a href="index.html" class="nav__link is-active">Teams</a>
-      <a href="../index.html#docs">Documentation</a>
-    </nav>
-    <button class="nav__menu-btn" type="button" aria-controls="primary-links" aria-expanded="false"><span class="m">Menu</span><span class="x">Close</span></button>
-    <div class="nav__actions btn-group">
-      <a class="btn btn--dark btn--sm" href="#">Log In</a>
-      <a class="btn btn--primary btn--sm" href="#">Sign Up</a>
-    </div>
-  </div>
-</header>
-
-<main id="main">
-  <section class="team-hero frame">
-    <div class="container">
-      <div class="team-hero__eyebrow"><span class="team-swatch"></span>Brooklyn Nets &middot; 2019&ndash;2025 drafts</div>
-      <h1 class="team-hero__title">Brooklyn Nets</h1>
-      <p class="team-verdict">Across the 2019&ndash;2025 drafts the real draft was replayed in pick order, each player taken once. At the Brooklyn Nets&rsquo; own slots the model&rsquo;s pick out-produced the team&rsquo;s selection on <b>7 of 16 cards</b>; the team&rsquo;s pick did better on <b>7</b>, and on 2 the model had the same player at the top of its board. At those slots the model&rsquo;s picks have <b>29.1 WAR</b> to date against <b>18.0</b> for the team&rsquo;s picks; the slots themselves were worth <b>82.9 WAR</b> under the pick-value curve. Of the <b>7</b> cards the team wins, <b>2</b> are picks the model also rated at or above that slot (another team took them earlier in the replay), <b>2</b> are genuine misses and <b>3</b> are model picks who played and produced negative WAR; with WAR floored at zero the totals read 35.9 for the model against 29.8 for the team. Allowed to pick from the whole pre-draft pool instead of the drafted players, the model would have spent <b>10 of 16</b> of these picks on players nobody drafted, and its picks would total <b>21.6 WAR</b>.</p>
-      <div class="tstat-grid">
-        <div class="tstat">
-          <div class="tstat__k">WAR to date &middot; team picks</div>
-          <div class="tstat__v">18.0</div>
-          <div class="tstat__sub">17 picks in the 2019&ndash;2025 drafts</div>
-        </div>
-        <div class="tstat tstat--model">
-          <div class="tstat__k">WAR to date &middot; model picks</div>
-          <div class="tstat__v">29.1</div>
-          <div class="tstat__sub">the same slots, taken in the model&rsquo;s board order</div>
-        </div>
-        <div class="tstat">
-          <div class="tstat__k">Comparison cards</div>
-          <div class="tstat__v">7<span class="sl">/</span>7<span class="sl">/</span>0</div>
-          <div class="tstat__sub">won by the model / by the team / even &middot; 2 where the model agreed with the team</div>
-        </div>
-        <div class="tstat">
-          <div class="tstat__k">Slot value</div>
-          <div class="tstat__v">82.9</div>
-          <div class="tstat__sub">expected WAR of those picks (2000&ndash;2018 pick-value curve)</div>
-        </div>
-        <div class="tstat">
-          <div class="tstat__k">Open-pool model picks</div>
-          <div class="tstat__v">21.6</div>
-          <div class="tstat__sub">if the model could take anyone in the pre-draft pool: 10 of 16 picks on undrafted players (-0.4 WAR)</div>
-        </div>
-      </div>
-      <div class="team-hero__meta"><span><b>Team</b> Brooklyn Nets</span><span><b>Picks</b> 17</span><span><b>Cards</b> 16</span><span><b>Boards</b> expanding</span><span><b>Model</b> EVO gen11 + international-line mask + NBADraft.net grades + Torvik league context + ridge on top columns</span></div>
-      <p class="team-foot-note">WAR to date is counted over at most a player&rsquo;s first five NBA seasons, so the 2022&ndash;2025 classes are still accruing and are only comparable within their own year. First round only: the team&rsquo;s picks 5.7 WAR against the model&rsquo;s 19.6 WAR at the same slots, 4 cards to the model and 5 to the team.</p>
-      <nav class="ynav" aria-label="Jump to a draft class">
-        <a href="#y2019">2019</a>
-        <a href="#y2020">2020</a>
-        <a href="#y2021">2021</a>
-        <a href="#y2022" class="is-empty">2022</a>
-        <a href="#y2023">2023</a>
-        <a href="#y2024" class="is-empty">2024</a>
-        <a href="#y2025">2025</a>
-      </nav>
-    </div>
-  </section>
-  <section class="draft-year frame" id="y2019" aria-labelledby="y2019-h">
-    <div class="container">
-      <div class="draft-year__head">
-        <h2 class="draft-year__title" id="y2019-h">2019 draft</h2>
-        <span class="draft-year__meta">3 picks &middot; team 21.0 WAR &middot; model 18.9 WAR</span>
-      </div>
-<article class="pickcard pickcard--tie" id="p2019-17">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 17 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 1</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2019 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Nickeil Alexander-Walker</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>17th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Virginia Tech</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>4.8</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>5</dd></div>
-      <div class="pk-row"><dt>Model rank, 2019 class</dt><dd>No.&nbsp;17</dd></div>
-    </dl>
-    <p class="pk-note">299 games &middot; 5,873 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">0.0</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Same pick</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Nickeil Alexander-Walker</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2019 class</dt><dd>No.&nbsp;17</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Virginia Tech</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>4.8</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>5</dd></div>
-    </dl>
-    <p class="pk-note">Same player: the model&rsquo;s board also had him as the best still available at this slot.</p>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Nic Claxton</b> (16.3 WAR) &middot; went 31st overall to Brooklyn Nets</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Shamorie Ponds</b> (-0.1 WAR, undrafted)</div>
-</article>
-<article class="pickcard pickcard--model" id="p2019-27">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 27 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 1</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2019 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Mfiondu Kabengele</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>27th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Florida State</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.1</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>3</dd></div>
-      <div class="pk-row"><dt>Model rank, 2019 class</dt><dd>No.&nbsp;42</dd></div>
-    </dl>
-    <p class="pk-note">55 games &middot; 380 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">+16.4</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Model&rsquo;s pick outperformed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Nic Claxton</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2019 class</dt><dd>No.&nbsp;27</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>31st overall <span class="q">&middot;</span> Brooklyn Nets</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Georgia</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>16.3</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>5</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Nic Claxton</b> (16.3 WAR) &middot; went 31st overall to Brooklyn Nets</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Paschal Chukwu</b> (0.0 WAR, undrafted)</div>
-</article>
-<article class="pickcard pickcard--team" id="p2019-31">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 31 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 2</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2019 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Nic Claxton</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>31st</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>2</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Georgia</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>16.3</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>5</dd></div>
-      <div class="pk-row"><dt>Model rank, 2019 class</dt><dd>No.&nbsp;27</dd></div>
-    </dl>
-    <p class="pk-note">241 games &middot; 6,371 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">-18.6</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Team pick; model agreed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Darius Bazley</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2019 class</dt><dd>No.&nbsp;31</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>23rd overall <span class="q">&middot;</span> Utah Jazz</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Princeton</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-2.2</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>5</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Daniel Gafford</b> (13.1 WAR) &middot; went 38th overall to Chicago Bulls</div>
-  <div class="pickcard__foot">Why the team wins this card: the model had <b>Nic Claxton</b> ranked No.&nbsp;27 in the class, at or above this slot; in the replay he was taken by an earlier team, so the model&rsquo;s board was right about him.</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Zach Hankins</b> (0.0 WAR, undrafted)</div>
-</article>
-    </div>
-  </section>
-  <section class="draft-year frame" id="y2020" aria-labelledby="y2020-h">
-    <div class="container">
-      <div class="draft-year__head">
-        <h2 class="draft-year__title" id="y2020-h">2020 draft</h2>
-        <span class="draft-year__meta">2 picks &middot; team 6.6 WAR &middot; model 11.9 WAR</span>
-      </div>
-<article class="pickcard pickcard--team" id="p2020-19">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 19 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 1</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2020 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Saddiq Bey</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>19th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Villanova</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>7.1</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>5</dd></div>
-      <div class="pk-row"><dt>Model rank, 2020 class</dt><dd>No.&nbsp;25</dd></div>
-    </dl>
-    <p class="pk-note">364 games &middot; 11,045 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">-8.0</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Team pick; model miss</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Reggie Perry</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2020 class</dt><dd>No.&nbsp;19</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>57th overall <span class="q">&middot;</span> LA Clippers</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Mississippi State</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.9</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>2</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Desmond Bane</b> (26.9 WAR) &middot; went 30th overall to Boston Celtics</div>
-  <div class="pickcard__foot">Why the team wins this card: the model ranked the team&rsquo;s pick below this slot, and its own pick played and produced negative WAR; floored at zero the gap is 7.1.</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Malachi Flynn</b> (1.4 WAR, went 29th overall)</div>
-</article>
-<article class="pickcard pickcard--model" id="p2020-55">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 55 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 2</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2020 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Jay Scrubb</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>55th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>2</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>John A. Logan</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.5</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>3</dd></div>
-      <div class="pk-row"><dt>Model rank, 2020 class</dt><dd>No.&nbsp;53</dd></div>
-    </dl>
-    <p class="pk-note">24 games &middot; 243 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">+13.2</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Model&rsquo;s pick outperformed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Jaden McDaniels</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2020 class</dt><dd>No.&nbsp;56</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>28th overall <span class="q">&middot;</span> Los Angeles Lakers</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Washington</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>12.8</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>5</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Paul Reed</b> (6.7 WAR) &middot; went 58th overall to Philadelphia 76ers</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Tres Tinkle</b> (0.0 WAR, undrafted)</div>
-</article>
-    </div>
-  </section>
-  <section class="draft-year frame" id="y2021" aria-labelledby="y2021-h">
-    <div class="container">
-      <div class="draft-year__head">
-        <h2 class="draft-year__title" id="y2021-h">2021 draft</h2>
-        <span class="draft-year__meta">4 picks &middot; team 0.7 WAR &middot; model -0.8 WAR</span>
-      </div>
-<article class="pickcard pickcard--team" id="p2021-27">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 27 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 1</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2021 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Cam Thomas</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>27th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Louisiana State</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>0.7</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>5</dd></div>
-      <div class="pk-row"><dt>Model rank, 2021 class</dt><dd>No.&nbsp;56</dd></div>
-    </dl>
-    <p class="pk-note">257 games &middot; 5,857 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">-0.6</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Team&rsquo;s pick outperformed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Jason Preston</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2021 class</dt><dd>No.&nbsp;27</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>33rd overall <span class="q">&middot;</span> Orlando Magic</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Ohio</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>0.0</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>2</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Herbert Jones</b> (15.1 WAR) &middot; went 35th overall to New Orleans Pelicans</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Kai Jones</b> (0.6 WAR, went 19th overall)</div>
-</article>
-<article class="pickcard pickcard--tie" id="p2021-44">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 44 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 2</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2021 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Kessler Edwards</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>44th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>2</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Pepperdine</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.2</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>4</dd></div>
-      <div class="pk-row"><dt>Model rank, 2021 class</dt><dd>No.&nbsp;44</dd></div>
-    </dl>
-    <p class="pk-note">178 games &middot; 2,263 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">0.0</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Same pick</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Kessler Edwards</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2021 class</dt><dd>No.&nbsp;44</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Pepperdine</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.2</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>4</dd></div>
-    </dl>
-    <p class="pk-note">Same player: the model&rsquo;s board also had him as the best still available at this slot.</p>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Aaron Wiggins</b> (7.6 WAR) &middot; went 55th overall to Oklahoma City Thunder</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>JaQuori McLaughlin</b> (0.0 WAR, undrafted)</div>
-</article>
-<article class="pickcard pickcard--team" id="p2021-49">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 49 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 2</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2021 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Marcus Zegarowski</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>49th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>2</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Creighton</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>0.0</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>0</dd></div>
-      <div class="pk-row"><dt>Model rank, 2021 class</dt><dd>not scored</dd></div>
-    </dl>
-    <p class="pk-note">0 games &middot; 0 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">-0.6</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Team pick; model miss</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Isaiah Todd</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2021 class</dt><dd>No.&nbsp;50</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>31st overall <span class="q">&middot;</span> Milwaukee Bucks</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Ignite (G League)</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.6</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>2</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Aaron Wiggins</b> (7.6 WAR) &middot; went 55th overall to Oklahoma City Thunder</div>
-  <div class="pickcard__foot">Why the team wins this card: the model ranked the team&rsquo;s pick below this slot, and its own pick played and produced negative WAR; floored at zero the gap is 0.0.</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>KALAITZAKIS, PANAGIOTIS</b> (0.0 WAR, undrafted)</div>
-</article>
-<article class="pickcard pickcard--tie" id="p2021-59">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 59 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 2</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2021 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">RaiQuan Gray</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>59th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>2</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Florida State</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>0.2</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>2</dd></div>
-      <div class="pk-row"><dt>Model rank, 2021 class</dt><dd>No.&nbsp;28</dd></div>
-    </dl>
-    <p class="pk-note">4 games &middot; 74 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">&mdash;</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Not scored</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <p class="pickcard__name">No board entry</p>
-    <p class="pk-note">The model has no scored board entry for this slot, so this pick is shown without a comparison.</p>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Georgios Kalaitzakis</b> (-1.1 WAR) &middot; went 60th overall to Indiana Pacers</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Bones Hyland</b> (6.2 WAR, went 26th overall)</div>
-</article>
-    </div>
-  </section>
-  <section class="draft-year frame" id="y2022" aria-labelledby="y2022-h">
-    <div class="container">
-      <div class="draft-year__head">
-        <h2 class="draft-year__title" id="y2022-h">2022 draft</h2>
-        <span class="draft-year__meta">No selection</span>
-      </div>
-    <div class="nopick"><span class="sq" aria-hidden="true"></span>No selection in 2022.</div>
-    </div>
-  </section>
-  <section class="draft-year frame" id="y2023" aria-labelledby="y2023-h">
-    <div class="container">
-      <div class="draft-year__head">
-        <h2 class="draft-year__title" id="y2023-h">2023 draft</h2>
-        <span class="draft-year__meta">3 picks &middot; team -5.0 WAR &middot; model -1.3 WAR</span>
-      </div>
-<article class="pickcard pickcard--model" id="p2023-21">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 21 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 1</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2023 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Noah Clowney</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>21st</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Alabama</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-1.1</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>3</dd></div>
-      <div class="pk-row"><dt>Model rank, 2023 class</dt><dd>No.&nbsp;25</dd></div>
-    </dl>
-    <p class="pk-note">135 games &middot; 3,196 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">+2.2</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Model&rsquo;s pick outperformed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Tristan Vukcevic</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2023 class</dt><dd>No.&nbsp;21</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>42nd overall <span class="q">&middot;</span> Washington Wizards</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Real Madrid Baloncesto (Spain)</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>1.1</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>3</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Toumani Camara</b> (6.8 WAR) &middot; went 52nd overall to Phoenix Suns</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Amen Thompson</b> (20.4 WAR, went 4th overall)</div>
-</article>
-<article class="pickcard pickcard--team" id="p2023-22">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 22 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 1</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2023 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Dariq Whitehead</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>22nd</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Duke</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.8</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>3</dd></div>
-      <div class="pk-row"><dt>Model rank, 2023 class</dt><dd>No.&nbsp;51</dd></div>
-    </dl>
-    <p class="pk-note">28 games &middot; 453 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">-0.7</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Team pick; model miss</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Andre Jackson Jr.</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2023 class</dt><dd>No.&nbsp;22</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>36th overall <span class="q">&middot;</span> Orlando Magic</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Connecticut</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-1.6</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>3</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Toumani Camara</b> (6.8 WAR) &middot; went 52nd overall to Phoenix Suns</div>
-  <div class="pickcard__foot">Why the team wins this card: the model ranked the team&rsquo;s pick below this slot, and its own pick played and produced negative WAR; floored at zero the gap is 0.0.</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Brandon Brown</b> (0.0 WAR, undrafted)</div>
-</article>
-<article class="pickcard pickcard--model" id="p2023-51">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 51 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 2</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2023 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Jalen Wilson</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>51st</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>2</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Kansas</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-3.1</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>3</dd></div>
-      <div class="pk-row"><dt>Model rank, 2023 class</dt><dd>No.&nbsp;55</dd></div>
-    </dl>
-    <p class="pk-note">176 games &middot; 3,555 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">+2.3</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Model&rsquo;s pick outperformed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Dariq Whitehead</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2023 class</dt><dd>No.&nbsp;51</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>22nd overall <span class="q">&middot;</span> Brooklyn Nets</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Duke</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.8</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>3</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Toumani Camara</b> (6.8 WAR) &middot; went 52nd overall to Phoenix Suns</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>KJ Williams</b> (0.0 WAR, undrafted)</div>
-</article>
-    </div>
-  </section>
-  <section class="draft-year frame" id="y2024" aria-labelledby="y2024-h">
-    <div class="container">
-      <div class="draft-year__head">
-        <h2 class="draft-year__title" id="y2024-h">2024 draft</h2>
-        <span class="draft-year__meta">No selection</span>
-      </div>
-    <div class="nopick"><span class="sq" aria-hidden="true"></span>No selection in 2024.</div>
-    </div>
-  </section>
-  <section class="draft-year frame" id="y2025" aria-labelledby="y2025-h">
-    <div class="container">
-      <div class="draft-year__head">
-        <h2 class="draft-year__title" id="y2025-h">2025 draft</h2>
-        <span class="draft-year__meta">5 picks &middot; team -5.1 WAR &middot; model 0.4 WAR</span>
-      </div>
-<article class="pickcard pickcard--team" id="p2025-8">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 8 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 1</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2025 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Egor Dëmin</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>8th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Brigham Young</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>0.8</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>Model rank, 2025 class</dt><dd>No.&nbsp;55</dd></div>
-    </dl>
-    <p class="pk-note">52 games &middot; 1,310 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">-0.5</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Team&rsquo;s pick outperformed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Asa Newell</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2025 class</dt><dd>No.&nbsp;8</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>23rd overall <span class="q">&middot;</span> New Orleans Pelicans</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Georgia</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>0.3</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>1</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Ryan Kalkbrenner</b> (3.3 WAR) &middot; went 34th overall to Charlotte Hornets</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Andersson Garcia</b> (-0.3 WAR, undrafted)</div>
-</article>
-<article class="pickcard pickcard--model" id="p2025-19">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 19 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 1</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2025 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Nolan Traore</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>19th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Saint-Quentin BB (France)</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-3.1</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>Model rank, 2025 class</dt><dd>No.&nbsp;48</dd></div>
-    </dl>
-    <p class="pk-note">56 games &middot; 1,243 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">+2.9</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Model&rsquo;s pick outperformed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Danny Wolf</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2025 class</dt><dd>No.&nbsp;19</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>27th overall <span class="q">&middot;</span> Brooklyn Nets</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Michigan</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.1</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>1</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Ryan Kalkbrenner</b> (3.3 WAR) &middot; went 34th overall to Charlotte Hornets</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Brooks Barnhizer</b> (-0.1 WAR, went 44th overall)</div>
-</article>
-<article class="pickcard pickcard--model" id="p2025-26">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 26 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 1</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2025 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Ben Saraf</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>26th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Ratiopharm Ulm (Germany)</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-2.5</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>Model rank, 2025 class</dt><dd>No.&nbsp;24</dd></div>
-    </dl>
-    <p class="pk-note">44 games &middot; 915 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">+2.4</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Model&rsquo;s pick outperformed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Max Shulga</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2025 class</dt><dd>No.&nbsp;26</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>57th overall <span class="q">&middot;</span> Orlando Magic</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Virginia Commonwealth</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.1</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>1</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Ryan Kalkbrenner</b> (3.3 WAR) &middot; went 34th overall to Charlotte Hornets</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Danny Wolf</b> (-0.1 WAR, went 27th overall)</div>
-</article>
-<article class="pickcard pickcard--team" id="p2025-27">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 27 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 1</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2025 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Danny Wolf</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>27th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Michigan</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.1</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>Model rank, 2025 class</dt><dd>No.&nbsp;19</dd></div>
-    </dl>
-    <p class="pk-note">57 games &middot; 1,186 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">-0.1</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Team pick; model agreed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Maxime Raynaud</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2025 class</dt><dd>No.&nbsp;27</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>42nd overall <span class="q">&middot;</span> Sacramento Kings</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Stanford</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.3</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>1</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Ryan Kalkbrenner</b> (3.3 WAR) &middot; went 34th overall to Charlotte Hornets</div>
-  <div class="pickcard__foot">Why the team wins this card: the model had <b>Danny Wolf</b> ranked No.&nbsp;19 in the class, at or above this slot; in the replay he was taken by an earlier team, so the model&rsquo;s board was right about him.</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Noa Essengue</b> (-0.1 WAR, went 12th overall)</div>
-</article>
-<article class="pickcard pickcard--model" id="p2025-36">
-  <header class="pickcard__head">
-      <span class="sq sq--sm" aria-hidden="true"></span>
-      <span class="label">Pick 36 overall</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">Round 2</span>
-      <span class="pickcard__sep" aria-hidden="true">/</span>
-      <span class="label">2025 draft</span>
-  </header>
-  <div class="pickcard__body">
-  <section class="pickcard__side" aria-label="The Brooklyn Nets picked">
-    <div class="pickcard__who">The <b>Brooklyn Nets</b> picked</div>
-    <h3 class="pickcard__name">Adou Thiero</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Overall pick</dt><dd>36th</dd></div>
-      <div class="pk-row"><dt>Round</dt><dd>2</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Arkansas</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>-0.2</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>1</dd></div>
-      <div class="pk-row"><dt>Model rank, 2025 class</dt><dd>No.&nbsp;23</dd></div>
-    </dl>
-    <p class="pk-note">25 games &middot; 150 minutes</p>
-  </section>
-  <div class="pickcard__mid">
-    <div class="vbadge__delta">+0.8</div>
-    <div class="vbadge__unit">WAR, model &minus; team</div>
-    <div class="vbadge__label">Model&rsquo;s pick outperformed</div>
-  </div>
-  <section class="pickcard__side" aria-label="Our model chose">
-    <div class="pickcard__who">Our model chose</div>
-    <div class="pickcard__sub">Its pick in a sequential redraft: the highest-ranked player still available at this slot, each player taken once</div>
-    <h3 class="pickcard__name">Sion James</h3>
-    <dl class="pk-rows">
-      <div class="pk-row"><dt>Model rank, 2025 class</dt><dd>No.&nbsp;37</dd></div>
-      <div class="pk-row"><dt>Actually drafted</dt><dd>33rd overall <span class="q">&middot;</span> Charlotte Hornets</dd></div>
-      <div class="pk-row"><dt>College or club</dt><dd>Duke</dd></div>
-      <div class="pk-row"><dt>WAR to date</dt><dd>0.6</dd></div>
-      <div class="pk-row"><dt>Seasons scored</dt><dd>1</dd></div>
-    </dl>
-  </section>
-  </div>
-  <div class="pickcard__foot">Best available in hindsight: <b>Javon Small</b> (1.3 WAR) &middot; went 48th overall to Memphis Grizzlies</div>
-  <div class="pickcard__foot">Open pool &middot; if the model could take anyone who was actually in that year&rsquo;s pre-draft pool, each taken once: <b>Ian Schieffelin</b> (0.0 WAR, undrafted)</div>
-</article>
-    </div>
-  </section>
-  <section class="section--tight frame" id="honest" aria-labelledby="honest-h">
-    <div class="container">
-      <div class="honest">
-        <div class="honest__k">// Caveats //</div>
-        <h2 class="honest__h" id="honest-h">Read this honestly</h2>
-        <ul class="honest__list">
-          <li><span class="sq" aria-hidden="true"></span><span>WAR to date is counted over <b>at most a player&rsquo;s first five NBA seasons</b>. It is a running total, not a career, and it says nothing about what either player does next.</span></li>
-          <li><span class="sq" aria-hidden="true"></span><span>The recent classes are scored on <b>one or two seasons</b>. Those cards will move, and some of them will flip, as more seasons are played.</span></li>
-          <li><span class="sq" aria-hidden="true"></span><span>A model rank is a <b>within-class ranking of drafted players only</b>. It is an ordering of that year&rsquo;s board, not a grade against every player in basketball, and a player with no rank was simply not scored.</span></li>
-          <li><span class="sq" aria-hidden="true"></span><span>The model&rsquo;s choice is its pick in a <b>sequential redraft</b>: the draft replayed in pick order with each player taken once, from a board built only from what was knowable before the draft. It is not a claim that anyone knew how the careers would turn out.</span></li>
-          <li><span class="sq" aria-hidden="true"></span><span><b>Early-career WAR rewards early producers.</b> On the complete 2007&ndash;2018 classes the real draft order correlates 0.07 with first-season WAR and 0.32 with five-season WAR; teams draft for years three to five, so cards for the 2023&ndash;2025 classes lean toward the model.</span></li>
-          <li><span class="sq" aria-hidden="true"></span><span><b>The open-pool line is the model&rsquo;s weakest result.</b> Ranking the whole pre-draft pool of a class (early entrants, Division-I seniors, EuroLeague 22-year-olds; about 650 players, built with no outcome information), the model ties the real draft order and would spend more than half of its picks on players nobody drafted, most of whom never played. It ranks talent; it has no notion of who is draftable.</span></li>
-          <li><span class="sq" aria-hidden="true"></span><span><b>A card the team wins is not always a model miss.</b> In the league-wide replay a player goes to the first team on the clock whose board has him highest, so a team that really took a player the model also rated above that slot loses the card to the replay, not to the model&rsquo;s judgement. Each such card says so; the team summary counts them apart from genuine misses and from model picks who played and produced negative WAR.</span></li>
-          <li><span class="sq" aria-hidden="true"></span><span><b>A single card is noisy.</b> One pick can go either way for reasons no model or front office could see coming. The seven-class mean is the real test; the individual cards are how you read it.</span></li>
-          <li><span class="sq" aria-hidden="true"></span><span><b>How WAR is measured here:</b> Realized WAR to date: y_early_war from the answers files, summed over the player&#x27;s NBA seasons scored so far, at most five (2019-2021 classes have complete five-season windows; 2022-2025 are partial and still accruing, so compare within a draft year, not across). Players who never appeared in the NBA score 0. A handful of draft-and-stash picks have no pre-draft or outcome record in our data at all; they are shown with WAR 0 and flagged in team_cards_audit.csv (war_note).</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-  <section class="section--tight frame" id="how" aria-labelledby="how-h">
-    <div class="container">
-      <h2 class="draft-year__title" id="how-h">How DraftDB works</h2>
-      <div class="steps">
-        <div class="step">
-          <div class="step__n">01</div>
-          <div class="step__t">Only what was knowable before draft night</div>
-          <p class="step__b">Every input is dated before the pick: college and international box scores, physical measurements, the dated mock-draft consensus and published scouting grades, and biography. Nothing from a player&rsquo;s professional career reaches the model.</p>
-        </div>
-        <div class="step">
-          <div class="step__n">02</div>
-          <div class="step__t">Trained on the 2000&ndash;2018 classes</div>
-          <p class="step__b">The model learns from the drafts of 2000 through 2018. The classes on this page were never part of that training, and no draft&rsquo;s own year or later is ever visible to it.</p>
-        </div>
-        <div class="step">
-          <div class="step__n">03</div>
-          <div class="step__t">A gate every change has to pass</div>
-          <p class="step__b">Any change to the model must clear a seven-fold walk-forward gate on 2012&ndash;2018 and then repeat the result under shifted random seeds before its blind years are allowed to be scored.</p>
-        </div>
-        <div class="step">
-          <div class="step__n">04</div>
-          <div class="step__t">Blind classes, sealed vault</div>
-          <p class="step__b">The 2019&ndash;2025 classes are blind. They are scored through a sealed vault using three seed sets, so the years on this page cannot be tuned against.</p>
-        </div>
-        <div class="step">
-          <div class="step__n">05</div>
-          <div class="step__t">What the accuracy actually is</div>
-          <p class="step__b">Verified order accuracy is <b>50.6%</b> on expanding boards against <b>24.0%</b> for the real draft order; on strict boards it is <b>41.8%</b> against <b>26.3%</b>. This page was scored on <b>expanding</b> boards.</p>
-        </div>
-        <div class="step">
-          <div class="step__n">06</div>
-          <div class="step__t">Open to check</div>
-          <p class="step__b">Everything is versioned on GitHub: the site and model documentation at <a href="https://github.com/Spoofyy-1/draftdb" rel="noopener">Spoofyy-1/draftdb</a> (<code>docs/EXPERIMENTS.md</code>, <code>model/CURRENT_MODEL.json</code>, and the board itself in <code>model/board_current_2019_2025.csv</code>), and the collected pre-draft data and its collectors at <a href="https://github.com/Spoofyy-1/DraftDB-Data" rel="noopener">Spoofyy-1/DraftDB-Data</a>.</p>
-        </div>
-      </div>
-      <p class="team-foot-note">Model on this page: <b>EVO gen11 + international-line mask + NBADraft.net grades + Torvik league context + ridge on top columns</b>. Boards used: <b>expanding</b>.</p>
-    </div>
-  </section>
+<!--HEADER-->
+<header class="db-bar" id="top">
+<a href="#main" class="db-skip">Skip to content</a><div class="db-wrap">
+<a class="db-brand" href="../index.html" aria-label="DraftDB home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ff5729"/><g transform="rotate(34 20 20)" stroke="#101b2b" fill="none" stroke-width="2.3"><circle cx="20" cy="20" r="18.7"/><path d="M1.5 20h37M20 1.4v37.2M6 7.6C16 12 16 28 6 32.4M34 7.6C24 12 24 28 34 32.4"/></g></svg>DraftDB</a>
+<nav class="db-nav" id="db-nav" aria-label="Main navigation"><a href="../index.html">Home</a>
+<a href="../teams/index.html" aria-current="page">Teams</a>
+<a href="../compare.html">Compare</a>
+<a href="../runs.html">Results</a>
+<a href="../lab.html">Research</a></nav>
+<button type="button" class="db-learn" aria-haspopup="dialog" data-help="guide"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 5Q6 2 1.5 4v12q4-2 8.5.5Q14 14 18.5 16V4Q14 2 10 5v11.5"/></svg>Field guide</button>
+<button class="db-menu" type="button" aria-controls="db-nav" aria-expanded="false">Menu</button></div></header>
+<!--/HEADER-->
+<main id="main" class="rp" style="--rp-club:#191d23;--rp-trim:#d4dee9">
+<div class="rp-path"><a href="index.html">All teams</a><span>/</span>BKN
+<label class="rp-swap rp-js">Switch team <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg><select aria-label="Switch team" data-switch><option value="atlanta-hawks.html">Atlanta Hawks</option><option value="boston-celtics.html">Boston Celtics</option><option value="brooklyn-nets.html" selected>Brooklyn Nets</option><option value="charlotte-hornets.html">Charlotte Hornets</option><option value="chicago-bulls.html">Chicago Bulls</option><option value="cleveland-cavaliers.html">Cleveland Cavaliers</option><option value="dallas-mavericks.html">Dallas Mavericks</option><option value="denver-nuggets.html">Denver Nuggets</option><option value="detroit-pistons.html">Detroit Pistons</option><option value="golden-state-warriors.html">Golden State Warriors</option><option value="houston-rockets.html">Houston Rockets</option><option value="indiana-pacers.html">Indiana Pacers</option><option value="la-clippers.html">LA Clippers</option><option value="los-angeles-lakers.html">Los Angeles Lakers</option><option value="memphis-grizzlies.html">Memphis Grizzlies</option><option value="miami-heat.html">Miami Heat</option><option value="milwaukee-bucks.html">Milwaukee Bucks</option><option value="minnesota-timberwolves.html">Minnesota Timberwolves</option><option value="new-orleans-pelicans.html">New Orleans Pelicans</option><option value="new-york-knicks.html">New York Knicks</option><option value="oklahoma-city-thunder.html">Oklahoma City Thunder</option><option value="orlando-magic.html">Orlando Magic</option><option value="philadelphia-76ers.html">Philadelphia 76ers</option><option value="phoenix-suns.html">Phoenix Suns</option><option value="portland-trail-blazers.html">Portland Trail Blazers</option><option value="sacramento-kings.html">Sacramento Kings</option><option value="san-antonio-spurs.html">San Antonio Spurs</option><option value="toronto-raptors.html">Toronto Raptors</option><option value="utah-jazz.html">Utah Jazz</option><option value="washington-wizards.html">Washington Wizards</option></select></label></div>
+<div class="rp-hero"><div class="rp-intro"><div class="rp-id"><svg viewBox="0 0 80 80" class="rp-emblem" aria-hidden="true">
+<path fill="var(--rp-club)" d="M4 9 40 2l36 7v38Q72 63 40 78 8 63 4 47Z"/>
+<path fill="none" stroke="var(--rp-trim)" stroke-width="2.2" d="M9 13 40 7l31 6v33Q67 61 40 72 13 61 9 46Z"/>
+<path fill="none" stroke="var(--rp-trim)" stroke-width="3" d="M26 19h28M26 53h28M33 60h14"/>
+<text x="40" y="46" text-anchor="middle" fill="white" font-family="Barlow Condensed,Arial,sans-serif" font-weight="800" font-size="26" textLength="50" lengthAdjust="spacingAndGlyphs">BKN</text></svg><div class="rp-kicker">Eastern Conference<br>2019–2025 drafts</div></div><h1 class="rp-name"><span>Brooklyn</span> Nets</h1>
+<p>DraftDB led by <b>11.1 WAR</b> across 16 matched picks. See who each side chose when the team was on the clock.</p>
+<div class="rp-links"><button class="rp-help" type="button" data-help="replay" aria-haspopup="dialog">How the replay works</button> <button class="rp-help" type="button" data-help="war" aria-haspopup="dialog">What is WAR?</button></div></div>
+<section class="rp-score" aria-label="WAR comparison">
+<svg class="rp-court" viewBox="0 0 500 300" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+<g transform="translate(80 0)"><path d="M420 25h-78a164 164 0 0 0 0 250h78M420 96H290v108h130M398 126v48m-23-24h23"/><circle cx="290" cy="150" r="41"/><circle cx="373" cy="150" r="8"/><path d="M373 118a32 32 0 0 0 0 64m-215-204v390M158 108a42 42 0 0 0 0 84"/></g>
+</svg><div class="rp-kicker">Wins above replacement <button class="info-btn" type="button" data-help="war" aria-label="What is WAR?" aria-haspopup="dialog">?</button></div>
+<div class="rp-bars" aria-live="polite" aria-atomic="true"><div class="rp-bar"><div><span>BKN picks</span><b>18.0</b></div><div class="rp-track" style="--rp-zero:0.0000%"><i style="left:0.0000%;width:61.8557%;transform-origin:left"></i></div></div><div class="rp-bar"><div><span>DraftDB picks</span><b>29.1</b></div><div class="rp-track" style="--rp-zero:0.0000%"><i style="left:0.0000%;width:100.0000%;transform-origin:left"></i></div></div>
+<p class="rp-note">16 matched slots across the 2019–25 drafts. Higher WAR means more wins added.</p></div>
+<div class="rp-modes rp-js" role="group" aria-label="Choose a comparison"><button type="button" data-compare data-open-pool="false" data-team="18.0" data-model="29.1" data-note="16 matched slots across the 2019–25 drafts. Higher WAR means more wins added." aria-pressed="true">All rounds</button><button type="button" data-compare data-open-pool="false" data-team="5.7" data-model="19.6" data-note="First-round results • Team wins 5 • DraftDB wins 4. Ties are included in total WAR." aria-pressed="false">First round</button><button type="button" data-compare data-open-pool="true" data-team="18.0" data-model="21.6" data-note="A separate replay includes undrafted players. The model took them at 10 of these 16 slots." aria-pressed="false">Open pool</button><button type="button" data-compare data-open-pool="false" data-team="29.8" data-model="35.9" data-note="Here every negative WAR counts as zero. This shows how much below-replacement seasons affect the gap." aria-pressed="false">Floor at 0</button></div></section></div>
+<div class="rp-strip">
+<div><span class="rp-meta">Total picks</span><strong>17</strong></div>
+<div><span class="rp-meta">Matched slots <button class="info-btn" type="button" data-help="replay" aria-label="How does the replay assign players?" aria-haspopup="dialog">?</button></span><strong>16</strong></div>
+<div class="rp-record"><span class="rp-meta">Who won each pick?</span>
+<div class="rp-result"><span>BKN <b>7</b></span><span>DraftDB <b>7</b></span><span>Ties <b>2</b></span></div>
+<div aria-hidden="true"><i style="flex:7"></i><i style="flex:7"></i><i style="flex:2"></i></div></div>
+<div><span class="rp-meta">Slot value <button class="info-btn" type="button" data-help="slot" aria-label="How is slot value estimated?" aria-haspopup="dialog">?</button></span><strong>82.9 <small>WAR</small></strong></div></div>
+<section class="rp-browser" aria-labelledby="picks-h"><div class="rp-browser-top">
+<h2 id="picks-h">Pick by pick</h2><nav aria-label="Jump to a draft" class="rp-years"><a href="#y2025">2025</a><a href="#y2024" class=rp-empty>2024</a><a href="#y2023">2023</a><a href="#y2022" class=rp-empty>2022</a><a href="#y2021">2021</a><a href="#y2020">2020</a><a href="#y2019">2019</a></nav></div>
+<div class="rp-filters rp-js"><label class="rp-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="Find a player" placeholder="Find a player" autocomplete="off"></label><label class="rp-select"><select aria-label="Draft year" data-filter="year"><option value="">All years</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option></select><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></label><label class="rp-select"><select aria-label="Draft round" data-filter="round"><option value="">Both rounds</option><option value="1">Round 1</option><option value="2">Round 2</option></select><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></label><label class="rp-select"><select aria-label="Pick result" data-filter="result"><option value="">All results</option><option value="team">Team ahead</option><option value="model">DraftDB ahead</option><option value="tie">Ties</option><option value="none">Team only</option></select><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></label></div>
+<div class="rp-sub"><span data-count role="status">17 picks</span><button type="button" class="rp-help" data-reset hidden>Clear filters</button>
+<span>Open a pick for stats and alternatives.</span></div>
+<div class="rp-no-results" hidden>No matching picks. Clear the filters or try another player.</div>
+<section class="rp-year" id="y2025" aria-labelledby="y2025-h">
+<div class="rp-year-head"><h3 id="y2025-h">2025 <span>draft</span></h3><span>Team −5.1 · DraftDB 0.4 WAR</span></div>
+<div class="rp-colheads rp-meta" aria-hidden="true"><span>Pick</span><span>Team selection <i>WAR</i></span><span>DraftDB selection <i>WAR</i></span><span>Edge</span></div><article id="p2025-8" data-filter-record data-round="1" data-result="team" data-year="2025" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#8</b> <small>Rd 1</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Egor Dëmin</span><b>0.8</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Asa Newell</span><b>0.3</b></span>
+<span class="rp-edge">Team +0.5</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2025 draft · Round 1 · Pick 8 · Slot value 10.22 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Egor Dëmin</h3>
+<div class="rp-tally">0.8 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Brigham Young</dd></div><div><dt>2025 model rank</dt><dd>#55</dd></div><div><dt>Seasons scored</dt><dd>1</dd></div><div><dt>NBA playing time</dt><dd>52 games · 1,310 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Asa Newell</h3>
+<div class="rp-tally">0.3 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Georgia</dd></div><div><dt>2025 model rank</dt><dd>#8</dd></div><div><dt>Seasons scored</dt><dd>1</dd></div><div><dt>Real selection</dt><dd>#23 · New Orleans Pelicans</dd></div></dl></section></div>
+<div class="rp-why"><b>Team +0.5 WAR</b><p>The model ranked the team’s choice lower than this draft position.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Ryan Kalkbrenner · 3.3 WAR</b>
+<p>Charlotte Hornets picked him at #34. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Andersson Garcia · −0.3 WAR</b>
+<p>A separate model can also take undrafted players. He went undrafted.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2025-19" data-filter-record data-round="1" data-result="model" data-year="2025" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#19</b> <small>Rd 1</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Nolan Traore</span><b>−3.1</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Danny Wolf</span><b>−0.1</b></span>
+<span class="rp-edge">DraftDB +2.9</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2025 draft · Round 1 · Pick 19 · Slot value 6.15 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Nolan Traore</h3>
+<div class="rp-tally">−3.1 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Saint-Quentin BB (France)</dd></div><div><dt>2025 model rank</dt><dd>#48</dd></div><div><dt>Seasons scored</dt><dd>1</dd></div><div><dt>NBA playing time</dt><dd>56 games · 1,243 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Danny Wolf</h3>
+<div class="rp-tally">−0.1 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Michigan</dd></div><div><dt>2025 model rank</dt><dd>#19</dd></div><div><dt>Seasons scored</dt><dd>1</dd></div><div><dt>Real selection</dt><dd>#27 · Brooklyn Nets</dd></div></dl></section></div>
+<div class="rp-why"><b>DraftDB +2.9 WAR</b><p>Danny Wolf recorded more wins above replacement over the seasons scored.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Ryan Kalkbrenner · 3.3 WAR</b>
+<p>Charlotte Hornets picked him at #34. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Brooks Barnhizer · −0.1 WAR</b>
+<p>A separate model can also take undrafted players. He went #44 in the real draft.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2025-26" data-filter-record data-round="1" data-result="model" data-year="2025" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#26</b> <small>Rd 1</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Ben Saraf</span><b>−2.5</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Max Shulga</span><b>−0.1</b></span>
+<span class="rp-edge">DraftDB +2.4</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2025 draft · Round 1 · Pick 26 · Slot value 6.15 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Ben Saraf</h3>
+<div class="rp-tally">−2.5 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Ratiopharm Ulm (Germany)</dd></div><div><dt>2025 model rank</dt><dd>#24</dd></div><div><dt>Seasons scored</dt><dd>1</dd></div><div><dt>NBA playing time</dt><dd>44 games · 915 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Max Shulga</h3>
+<div class="rp-tally">−0.1 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Virginia Commonwealth</dd></div><div><dt>2025 model rank</dt><dd>#26</dd></div><div><dt>Seasons scored</dt><dd>1</dd></div><div><dt>Real selection</dt><dd>#57 · Orlando Magic</dd></div></dl></section></div>
+<div class="rp-why"><b>DraftDB +2.4 WAR</b><p>Max Shulga recorded more wins above replacement over the seasons scored.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Ryan Kalkbrenner · 3.3 WAR</b>
+<p>Charlotte Hornets picked him at #34. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Danny Wolf · −0.1 WAR</b>
+<p>A separate model can also take undrafted players. He went #27 in the real draft.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2025-27" data-filter-record data-round="1" data-result="team" data-year="2025" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#27</b> <small>Rd 1</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Danny Wolf</span><b>−0.1</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Maxime Raynaud</span><b>−0.3</b></span>
+<span class="rp-edge">Team +0.1</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2025 draft · Round 1 · Pick 27 · Slot value 6.15 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Danny Wolf</h3>
+<div class="rp-tally">−0.1 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Michigan</dd></div><div><dt>2025 model rank</dt><dd>#19</dd></div><div><dt>Seasons scored</dt><dd>1</dd></div><div><dt>NBA playing time</dt><dd>57 games · 1,186 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Maxime Raynaud</h3>
+<div class="rp-tally">−0.3 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Stanford</dd></div><div><dt>2025 model rank</dt><dd>#27</dd></div><div><dt>Seasons scored</dt><dd>1</dd></div><div><dt>Real selection</dt><dd>#42 · Sacramento Kings</dd></div></dl></section></div>
+<div class="rp-why"><b>Team +0.1 WAR</b><p>The model also rated the team’s player highly. Another team had already taken him in the replay.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Ryan Kalkbrenner · 3.3 WAR</b>
+<p>Charlotte Hornets picked him at #34. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Noa Essengue · −0.1 WAR</b>
+<p>A separate model can also take undrafted players. He went #12 in the real draft.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2025-36" data-filter-record data-round="2" data-result="model" data-year="2025" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#36</b> <small>Rd 2</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Adou Thiero</span><b>−0.2</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Sion James</span><b>0.6</b></span>
+<span class="rp-edge">DraftDB +0.8</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2025 draft · Round 2 · Pick 36 · Slot value 3.92 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Adou Thiero</h3>
+<div class="rp-tally">−0.2 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Arkansas</dd></div><div><dt>2025 model rank</dt><dd>#23</dd></div><div><dt>Seasons scored</dt><dd>1</dd></div><div><dt>NBA playing time</dt><dd>25 games · 150 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Sion James</h3>
+<div class="rp-tally">0.6 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Duke</dd></div><div><dt>2025 model rank</dt><dd>#37</dd></div><div><dt>Seasons scored</dt><dd>1</dd></div><div><dt>Real selection</dt><dd>#33 · Charlotte Hornets</dd></div></dl></section></div>
+<div class="rp-why"><b>DraftDB +0.8 WAR</b><p>The model’s player went earlier in the real draft. He was still available in the simulated order.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Javon Small · 1.3 WAR</b>
+<p>Memphis Grizzlies picked him at #48. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Ian Schieffelin · 0.0 WAR</b>
+<p>A separate model can also take undrafted players. He went undrafted.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article></section><section class="rp-year" id="y2024" aria-labelledby="y2024-h">
+<div class="rp-year-head"><h3 id="y2024-h">2024 <span>draft</span></h3><span>No picks</span></div>
+</section><section class="rp-year" id="y2023" aria-labelledby="y2023-h">
+<div class="rp-year-head"><h3 id="y2023-h">2023 <span>draft</span></h3><span>Team −5.1 · DraftDB −1.3 WAR</span></div>
+<div class="rp-colheads rp-meta" aria-hidden="true"><span>Pick</span><span>Team selection <i>WAR</i></span><span>DraftDB selection <i>WAR</i></span><span>Edge</span></div><article id="p2023-21" data-filter-record data-round="1" data-result="model" data-year="2023" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#21</b> <small>Rd 1</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Noah Clowney</span><b>−1.1</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Tristan Vukcevic</span><b>1.1</b></span>
+<span class="rp-edge">DraftDB +2.2</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2023 draft · Round 1 · Pick 21 · Slot value 6.15 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Noah Clowney</h3>
+<div class="rp-tally">−1.1 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Alabama</dd></div><div><dt>2023 model rank</dt><dd>#25</dd></div><div><dt>Seasons scored</dt><dd>3</dd></div><div><dt>NBA playing time</dt><dd>135 games · 3,196 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Tristan Vukcevic</h3>
+<div class="rp-tally">1.1 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Real Madrid Baloncesto (Spain)</dd></div><div><dt>2023 model rank</dt><dd>#21</dd></div><div><dt>Seasons scored</dt><dd>3</dd></div><div><dt>Real selection</dt><dd>#42 · Washington Wizards</dd></div></dl></section></div>
+<div class="rp-why"><b>DraftDB +2.2 WAR</b><p>Tristan Vukcevic recorded more wins above replacement over the seasons scored.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Toumani Camara · 6.8 WAR</b>
+<p>Phoenix Suns picked him at #52. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Amen Thompson · 20.4 WAR</b>
+<p>A separate model can also take undrafted players. He went #4 in the real draft.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2023-22" data-filter-record data-round="1" data-result="team" data-year="2023" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#22</b> <small>Rd 1</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Dariq Whitehead</span><b>−0.8</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Andre Jackson Jr.</span><b>−1.6</b></span>
+<span class="rp-edge">Team +0.7</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2023 draft · Round 1 · Pick 22 · Slot value 6.15 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Dariq Whitehead</h3>
+<div class="rp-tally">−0.8 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Duke</dd></div><div><dt>2023 model rank</dt><dd>#51</dd></div><div><dt>Seasons scored</dt><dd>3</dd></div><div><dt>NBA playing time</dt><dd>28 games · 453 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Andre Jackson Jr.</h3>
+<div class="rp-tally">−1.6 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Connecticut</dd></div><div><dt>2023 model rank</dt><dd>#22</dd></div><div><dt>Seasons scored</dt><dd>3</dd></div><div><dt>Real selection</dt><dd>#36 · Orlando Magic</dd></div></dl></section></div>
+<div class="rp-why"><b>Team +0.7 WAR</b><p>The model ranked the team’s player lower. Its own pick finished below replacement level.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Toumani Camara · 6.8 WAR</b>
+<p>Phoenix Suns picked him at #52. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Brandon Brown · 0.0 WAR</b>
+<p>A separate model can also take undrafted players. He went undrafted.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2023-51" data-filter-record data-round="2" data-result="model" data-year="2023" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#51</b> <small>Rd 2</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Jalen Wilson</span><b>−3.1</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Dariq Whitehead</span><b>−0.8</b></span>
+<span class="rp-edge">DraftDB +2.3</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2023 draft · Round 2 · Pick 51 · Slot value 1.51 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Jalen Wilson</h3>
+<div class="rp-tally">−3.1 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Kansas</dd></div><div><dt>2023 model rank</dt><dd>#55</dd></div><div><dt>Seasons scored</dt><dd>3</dd></div><div><dt>NBA playing time</dt><dd>176 games · 3,555 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Dariq Whitehead</h3>
+<div class="rp-tally">−0.8 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Duke</dd></div><div><dt>2023 model rank</dt><dd>#51</dd></div><div><dt>Seasons scored</dt><dd>3</dd></div><div><dt>Real selection</dt><dd>#22 · Brooklyn Nets</dd></div></dl></section></div>
+<div class="rp-why"><b>DraftDB +2.3 WAR</b><p>The model’s player went earlier in the real draft. He was still available in the simulated order.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Toumani Camara · 6.8 WAR</b>
+<p>Phoenix Suns picked him at #52. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>KJ Williams · 0.0 WAR</b>
+<p>A separate model can also take undrafted players. He went undrafted.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article></section><section class="rp-year" id="y2022" aria-labelledby="y2022-h">
+<div class="rp-year-head"><h3 id="y2022-h">2022 <span>draft</span></h3><span>No picks</span></div>
+</section><section class="rp-year" id="y2021" aria-labelledby="y2021-h">
+<div class="rp-year-head"><h3 id="y2021-h">2021 <span>draft</span></h3><span>Team 0.4 · DraftDB −0.8 WAR</span></div>
+<div class="rp-colheads rp-meta" aria-hidden="true"><span>Pick</span><span>Team selection <i>WAR</i></span><span>DraftDB selection <i>WAR</i></span><span>Edge</span></div><article id="p2021-27" data-filter-record data-round="1" data-result="team" data-year="2021" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#27</b> <small>Rd 1</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Cam Thomas</span><b>0.7</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Jason Preston</span><b>0.0</b></span>
+<span class="rp-edge">Team +0.6</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2021 draft · Round 1 · Pick 27 · Slot value 6.15 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Cam Thomas</h3>
+<div class="rp-tally">0.7 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Louisiana State</dd></div><div><dt>2021 model rank</dt><dd>#56</dd></div><div><dt>Seasons scored</dt><dd>5</dd></div><div><dt>NBA playing time</dt><dd>257 games · 5,857 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Jason Preston</h3>
+<div class="rp-tally">0.0 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Ohio</dd></div><div><dt>2021 model rank</dt><dd>#27</dd></div><div><dt>Seasons scored</dt><dd>2</dd></div><div><dt>Real selection</dt><dd>#33 · Orlando Magic</dd></div></dl></section></div>
+<div class="rp-why"><b>Team +0.6 WAR</b><p>The model ranked the team’s choice lower than this draft position.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Herbert Jones · 15.1 WAR</b>
+<p>New Orleans Pelicans picked him at #35. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Kai Jones · 0.6 WAR</b>
+<p>A separate model can also take undrafted players. He went #19 in the real draft.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2021-44" data-filter-record data-round="2" data-result="tie" data-year="2021" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#44</b> <small>Rd 2</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Kessler Edwards</span><b>−0.2</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Kessler Edwards</span><b>−0.2</b></span>
+<span class="rp-edge">Same pick</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2021 draft · Round 2 · Pick 44 · Slot value 3.73 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Kessler Edwards</h3>
+<div class="rp-tally">−0.2 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Pepperdine</dd></div><div><dt>2021 model rank</dt><dd>#44</dd></div><div><dt>Seasons scored</dt><dd>4</dd></div><div><dt>NBA playing time</dt><dd>178 games · 2,263 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Kessler Edwards</h3>
+<div class="rp-tally">−0.2 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Pepperdine</dd></div><div><dt>2021 model rank</dt><dd>#44</dd></div><div><dt>Seasons scored</dt><dd>4</dd></div><div><dt>Real selection</dt><dd>#44 · Brooklyn Nets</dd></div></dl></section></div>
+<div class="rp-why"><b>Same pick</b><p>Both sides chose the same player.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Aaron Wiggins · 7.6 WAR</b>
+<p>Oklahoma City Thunder picked him at #55. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>JaQuori McLaughlin · 0.0 WAR</b>
+<p>A separate model can also take undrafted players. He went undrafted.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2021-49" data-filter-record data-round="2" data-result="team" data-year="2021" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#49</b> <small>Rd 2</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Marcus Zegarowski</span><b>0.0</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Isaiah Todd</span><b>−0.6</b></span>
+<span class="rp-edge">Team +0.6</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2021 draft · Round 2 · Pick 49 · Slot value 2.40 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Marcus Zegarowski</h3>
+<div class="rp-tally">0.0 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Creighton</dd></div><div><dt>2021 model rank</dt><dd>Unranked</dd></div><div><dt>Seasons scored</dt><dd>0</dd></div><div><dt>Data gap</dt><dd>No outcome record. The source assigns 0 WAR.</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Isaiah Todd</h3>
+<div class="rp-tally">−0.6 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Ignite (G League)</dd></div><div><dt>2021 model rank</dt><dd>#50</dd></div><div><dt>Seasons scored</dt><dd>2</dd></div><div><dt>Real selection</dt><dd>#31 · Milwaukee Bucks</dd></div></dl></section></div>
+<div class="rp-why"><b>Team +0.6 WAR</b><p>The model ranked the team’s player lower. Its own pick finished below replacement level.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Aaron Wiggins · 7.6 WAR</b>
+<p>Oklahoma City Thunder picked him at #55. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>KALAITZAKIS, PANAGIOTIS · 0.0 WAR</b>
+<p>A separate model can also take undrafted players. He went undrafted.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2021-59" data-filter-record data-round="2" data-result="none" data-year="2021" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#59</b> <small>Rd 2</small></span>
+<span class="rp-summary-player"><span><small>Team</small>RaiQuan Gray</span><b>0.2</b></span><span class="rp-summary-player"><span><small>DraftDB</small>No model pick</span><b>—</b></span>
+<span class="rp-edge">Team only</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2021 draft · Round 2 · Pick 59 · Slot value 0.93 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>RaiQuan Gray</h3>
+<div class="rp-tally">0.2 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Florida State</dd></div><div><dt>2021 model rank</dt><dd>#28</dd></div><div><dt>Seasons scored</dt><dd>2</dd></div><div><dt>NBA playing time</dt><dd>4 games · 74 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>No entry</h3><p>The replay reached the end of its ranked list before this selection.</p></section></div>
+<div class="rp-why"><b>No model pick</b><p>This slot is excluded from the matched totals because there was no model pick.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Georgios Kalaitzakis · −1.1 WAR</b>
+<p>Indiana Pacers picked him at #60. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Bones Hyland · 6.2 WAR</b>
+<p>A separate model can also take undrafted players. He went #26 in the real draft.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article></section><section class="rp-year" id="y2020" aria-labelledby="y2020-h">
+<div class="rp-year-head"><h3 id="y2020-h">2020 <span>draft</span></h3><span>Team 6.7 · DraftDB 11.9 WAR</span></div>
+<div class="rp-colheads rp-meta" aria-hidden="true"><span>Pick</span><span>Team selection <i>WAR</i></span><span>DraftDB selection <i>WAR</i></span><span>Edge</span></div><article id="p2020-19" data-filter-record data-round="1" data-result="team" data-year="2020" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#19</b> <small>Rd 1</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Saddiq Bey</span><b>7.1</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Reggie Perry</span><b>−0.9</b></span>
+<span class="rp-edge">Team +8.0</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2020 draft · Round 1 · Pick 19 · Slot value 6.15 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Saddiq Bey</h3>
+<div class="rp-tally">7.1 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Villanova</dd></div><div><dt>2020 model rank</dt><dd>#25</dd></div><div><dt>Seasons scored</dt><dd>5</dd></div><div><dt>NBA playing time</dt><dd>364 games · 11,045 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Reggie Perry</h3>
+<div class="rp-tally">−0.9 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Mississippi State</dd></div><div><dt>2020 model rank</dt><dd>#19</dd></div><div><dt>Seasons scored</dt><dd>2</dd></div><div><dt>Real selection</dt><dd>#57 · LA Clippers</dd></div></dl></section></div>
+<div class="rp-why"><b>Team +8.0 WAR</b><p>The model ranked the team’s player lower. Its own pick finished below replacement level.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Desmond Bane · 26.9 WAR</b>
+<p>Boston Celtics picked him at #30. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Malachi Flynn · 1.4 WAR</b>
+<p>A separate model can also take undrafted players. He went #29 in the real draft.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2020-55" data-filter-record data-round="2" data-result="model" data-year="2020" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#55</b> <small>Rd 2</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Jay Scrubb</span><b>−0.5</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Jaden McDaniels</span><b>12.8</b></span>
+<span class="rp-edge">DraftDB +13.2</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2020 draft · Round 2 · Pick 55 · Slot value 0.93 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Jay Scrubb</h3>
+<div class="rp-tally">−0.5 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>John A. Logan</dd></div><div><dt>2020 model rank</dt><dd>#53</dd></div><div><dt>Seasons scored</dt><dd>3</dd></div><div><dt>NBA playing time</dt><dd>24 games · 243 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Jaden McDaniels</h3>
+<div class="rp-tally">12.8 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Washington</dd></div><div><dt>2020 model rank</dt><dd>#56</dd></div><div><dt>Seasons scored</dt><dd>5</dd></div><div><dt>Real selection</dt><dd>#28 · Los Angeles Lakers</dd></div></dl></section></div>
+<div class="rp-why"><b>DraftDB +13.2 WAR</b><p>The model’s player went earlier in the real draft. He was still available in the simulated order.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Paul Reed · 6.7 WAR</b>
+<p>Philadelphia 76ers picked him at #58. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Tres Tinkle · 0.0 WAR</b>
+<p>A separate model can also take undrafted players. He went undrafted.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article></section><section class="rp-year" id="y2019" aria-labelledby="y2019-h">
+<div class="rp-year-head"><h3 id="y2019-h">2019 <span>draft</span></h3><span>Team 21.0 · DraftDB 18.9 WAR</span></div>
+<div class="rp-colheads rp-meta" aria-hidden="true"><span>Pick</span><span>Team selection <i>WAR</i></span><span>DraftDB selection <i>WAR</i></span><span>Edge</span></div><article id="p2019-17" data-filter-record data-round="1" data-result="tie" data-year="2019" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#17</b> <small>Rd 1</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Nickeil Alexander-Walker</span><b>4.8</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Nickeil Alexander-Walker</span><b>4.8</b></span>
+<span class="rp-edge">Same pick</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2019 draft · Round 1 · Pick 17 · Slot value 6.18 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Nickeil Alexander-Walker</h3>
+<div class="rp-tally">4.8 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Virginia Tech</dd></div><div><dt>2019 model rank</dt><dd>#17</dd></div><div><dt>Seasons scored</dt><dd>5</dd></div><div><dt>NBA playing time</dt><dd>299 games · 5,873 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Nickeil Alexander-Walker</h3>
+<div class="rp-tally">4.8 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Virginia Tech</dd></div><div><dt>2019 model rank</dt><dd>#17</dd></div><div><dt>Seasons scored</dt><dd>5</dd></div><div><dt>Real selection</dt><dd>#17 · Brooklyn Nets</dd></div></dl></section></div>
+<div class="rp-why"><b>Same pick</b><p>Both sides chose the same player.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Nic Claxton · 16.3 WAR</b>
+<p>Brooklyn Nets picked him at #31. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Shamorie Ponds · −0.1 WAR</b>
+<p>A separate model can also take undrafted players. He went undrafted.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2019-27" data-filter-record data-round="1" data-result="model" data-year="2019" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#27</b> <small>Rd 1</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Mfiondu Kabengele</span><b>−0.1</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Nic Claxton</span><b>16.3</b></span>
+<span class="rp-edge">DraftDB +16.4</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2019 draft · Round 1 · Pick 27 · Slot value 6.15 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Mfiondu Kabengele</h3>
+<div class="rp-tally">−0.1 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Florida State</dd></div><div><dt>2019 model rank</dt><dd>#42</dd></div><div><dt>Seasons scored</dt><dd>3</dd></div><div><dt>NBA playing time</dt><dd>55 games · 380 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Nic Claxton</h3>
+<div class="rp-tally">16.3 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Georgia</dd></div><div><dt>2019 model rank</dt><dd>#27</dd></div><div><dt>Seasons scored</dt><dd>5</dd></div><div><dt>Real selection</dt><dd>#31 · Brooklyn Nets</dd></div></dl></section></div>
+<div class="rp-why"><b>DraftDB +16.4 WAR</b><p>Nic Claxton recorded more wins above replacement over the seasons scored.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Nic Claxton · 16.3 WAR</b>
+<p>Brooklyn Nets picked him at #31. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Paschal Chukwu · 0.0 WAR</b>
+<p>A separate model can also take undrafted players. He went undrafted.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article><article id="p2019-31" data-filter-record data-round="2" data-result="team" data-year="2019" class="rp-pick">
+<details><summary>
+<span class="rp-slot"><b>#31</b> <small>Rd 2</small></span>
+<span class="rp-summary-player"><span><small>Team</small>Nic Claxton</span><b>16.3</b></span><span class="rp-summary-player"><span><small>DraftDB</small>Darius Bazley</span><b>−2.2</b></span>
+<span class="rp-edge">Team +18.6</span><span class="rp-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></summary>
+<div class="rp-detail">
+<div class="rp-meta">2019 draft · Round 2 · Pick 31 · Slot value 4.81 WAR</div>
+<div class="rp-versus"><section><div class="rp-meta">Team pick</div><h3>Nic Claxton</h3>
+<div class="rp-tally">16.3 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Georgia</dd></div><div><dt>2019 model rank</dt><dd>#27</dd></div><div><dt>Seasons scored</dt><dd>5</dd></div><div><dt>NBA playing time</dt><dd>241 games · 6,371 min</dd></div></dl></section><section><div class="rp-meta">DraftDB pick</div><h3>Darius Bazley</h3>
+<div class="rp-tally">−2.2 <small>WAR</small></div><dl><div><dt>College or club</dt><dd>Princeton</dd></div><div><dt>2019 model rank</dt><dd>#31</dd></div><div><dt>Seasons scored</dt><dd>5</dd></div><div><dt>Real selection</dt><dd>#23 · Utah Jazz</dd></div></dl></section></div>
+<div class="rp-why"><b>Team +18.6 WAR</b><p>The model also rated the team’s player highly. Another team had already taken him in the replay.</p></div>
+<div class="rp-other"><div><div class="rp-meta">Best later pick in hindsight</div><b>Daniel Gafford · 13.1 WAR</b>
+<p>Chicago Bulls picked him at #38. He recorded the most WAR among players taken later in the real draft.</p></div><div><div class="rp-meta">Open-pool replay</div><b>Zach Hankins · 0.0 WAR</b>
+<p>A separate model can also take undrafted players. He went undrafted.</p></div></div>
+<p class="rp-fine">WAR estimates wins above replacement in the seasons scored. The gap uses unrounded totals. Model rank is the order within this draft. The team shown held the slot when the selection was announced.</p>
+</div></details></article></section></section>
+<dialog id="rp-dialog" class="rp-dialog" aria-labelledby="rp-modal-heading">
+<div class="rp-modal-head"><h2 id="rp-modal-heading">Pick details</h2><button type="button" data-close aria-label="Close pick details" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+<div class="rp-modal-content"></div>
+<div class="rp-modal-foot"><button type="button" data-move="-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg> Previous pick</button>
+<span class="rp-meta" data-place aria-live="polite"></span>
+<button type="button" data-move="1">Next pick <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+</dialog>
+<section class="rp-learn" id="how" aria-labelledby="how-h">
+<div><div class="rp-kicker">Field guide</div><h2 id="how-h">Reading the results</h2>
+<p>Team credit follows the announced selection. Trades can change where a player actually suited up.</p>
+<div class="rp-links"><button class="rp-help" type="button" data-help="rank" aria-haspopup="dialog">Model rank</button><button class="rp-help" type="button" data-help="pool" aria-haspopup="dialog">Open pool</button><button class="rp-help" type="button" data-help="horizon" aria-haspopup="dialog">Seasons scored</button></div></div>
+<div class="rp-faq" id="honest">
+<details><summary>Who was still available? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><p>The replay starts from the top of the draft. At each slot it gives the team the highest-ranked player still on DraftDB’s list, then removes that player. Someone who went earlier in real life can still be available here. Each player goes once per replay.</p></details>
+<details><summary>Which picks count toward the totals? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><p>Both sides use the same 16 matched slots. 1 additional picks had no remaining player on the model board. A tie means the gap was at most 0.05 WAR. Totals and gaps can differ slightly from the displayed numbers because of rounding.</p></details>
+<details><summary>Why did the team win 7 comparisons? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+<p>At 2 of those slots, a different team had already selected the real pick in the replay. At 3 more, DraftDB ranked the real pick lower and chose someone with negative WAR. That leaves 2 other misses.</p></details>
+<details><summary>What does a zero mean? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><p>A zero can mean a player contributed at replacement level, never played or had no outcome record. Missing records appear with a note in the pick details. WAR covers up to five seasons. Players drafted in 2022–25 have shorter windows, so compare players within the same draft.</p></details>
+<details><summary>What did the model use? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><p>This snapshot uses the expanding board. It ranks drafted players using college and international results, measurements, scouting grades and mock rankings. The open-pool replay uses a separate strict board with more eligible players, including undrafted prospects.</p><p>On the published 2020–25 expanding test, average rank correlation was 0.506 for DraftDB and 0.240 for draft order. The strict 2019–25 test scored 0.418 and 0.263. These scores describe the full ranking. Pick wins measure something different.</p>
+<p><button class="rp-help" type="button" data-help="correlation" aria-haspopup="dialog">Rank correlation</button> · <button class="rp-help" type="button" data-help="expanding" aria-haspopup="dialog">Expanding board</button> · <button class="rp-help" type="button" data-help="strict" aria-haspopup="dialog">Strict board</button></p>
+<p>Model recipe · EVO gen11 + international-line mask + NBADraft.net grades + Torvik league context + ridge on top columns</p></details>
+</div></section>
+<div class="rp-source"><span>Snapshot · 2026-10-20</span><a href="https://github.com/kennynakao/draftdb/blob/main/data/team_cards.json">Pick data ↗</a>
+<a href="https://github.com/kennynakao/draftdb/blob/main/model/CURRENT_MODEL.json">Model settings ↗</a><a href="https://github.com/kennynakao/draftdb/blob/main/docs/METRICS.md">Scoring guide ↗</a></div>
 </main>
-
-<footer class="footer" id="contact">
-  <div class="frame">
-    <div class="container" style="padding:44px 0 40px">
-      <a class="nav__logo" href="../index.html" aria-label="DraftDB home"><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true" focusable="false"><rect x="2" y="2" width="16" height="16" fill="#fff"/><path d="M22 2h10v4h4v4h2v8H22z" fill="#fff"/><path d="M2 22h16v16h-8v-2H6v-4H4v-4H2z" fill="#fff"/><rect x="22" y="22" width="16" height="16" fill="#fff"/><rect x="18" y="18" width="4" height="4" fill="#FFFFFF"/></svg><span class="wordmark">DraftDB</span></a>
-      <p class="footer__tag" style="margin-top:18px">Draft smarter with AI.</p>
-      <div class="divider-list" style="justify-content:flex-start;margin-top:22px">
-        <a class="link" href="../index.html#model">Model</a>
-        <a class="link" href="../index.html#backtests">Backtests</a>
-        <a class="link" href="../runs.html">Runs</a>
-        <a class="link" href="../compare.html">Compare</a>
-        <a class="link" href="index.html">Teams</a>
-      </div>
-      <div style="margin-top:26px;font-size:14px;color:var(--text-2)">&copy; 2026 DraftDB Labs, Inc</div>
-      <div class="footer__gen">Generated from data/team_cards.json on 2026-10-20</div>
-    </div>
-  </div>
-  <div class="footer__end"></div>
-</footer>
-
-<script src="../js/base.js"></script>
+<!--FOOTER-->
+<footer class="db-foot"><div class="db-wrap"><a class="db-brand" href="../index.html" aria-label="DraftDB home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ff5729"/><g transform="rotate(34 20 20)" stroke="#101b2b" fill="none" stroke-width="2.3"><circle cx="20" cy="20" r="18.7"/><path d="M1.5 20h37M20 1.4v37.2M6 7.6C16 12 16 28 6 32.4M34 7.6C24 12 24 28 34 32.4"/></g></svg>DraftDB</a>
+<span>Independent basketball research · 2019–2025</span>
+<div class="db-small"><button type="button" aria-haspopup="dialog" data-help="guide">Field guide</button><a href="../index.html#model">Method</a><a href="https://github.com/kennynakao/draftdb">GitHub ↗</a><a href="#top">Top ↑</a></div></div></footer>
+<!--/FOOTER-->
 </body>
 </html>

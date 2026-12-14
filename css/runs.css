@@ -77,3 +77,10 @@
 .rtable td .tag{margin-left:8px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);border:1px solid var(--green);border-radius:3px;padding:1px 6px}
 
 .stat__sub{font-size:11px;color:#8b949e;margin-top:4px}
+
+.runs-p a,.runs-foot-note a,.runs-hero noscript a{color:#ccabff;text-decoration:underline;text-underline-offset:3px}
+.runs-p{margin-bottom:20px}
+.runs-foot-note,.years__legend,.rtable thead th,.stat-note,.stat__k,.stat__sub{color:#b3b3b6}
+.rtable-wrap{margin-top:20px}
+.rtable--runs td.model{white-space:normal;min-width:260px;max-width:50ch}
+#classes .stat-note,#front-office .stat-note{margin:16px 0 24px}
