@@ -1,58 +1,54 @@
-# Team pages generator
+# DraftDB website
 
-`tools/build_team_pages.py` turns `data/team_cards.json` into the 30 team pages
-and the team index of the static site. Python 3, standard library only, no build
-step — the files it writes are the files Vercel serves.
+Open `index.html` directly or serve the directory as a static site. The archive, team pages and help text are local. Google Fonts is optional. No API or credentials are needed.
 
-## Rebuild the real pages
+## Rebuild and verify
 
-```sh
-cd /Users/kennakao/nba/site
-python3 tools/build_team_pages.py
-```
+The reference snapshot is [21c53e9](https://github.com/kennynakao/draftdb/tree/21c53e9ef44d64869ba50655522da57b35c5728f). A full rebuild uses that checkout's sequential replay, public input tables, model results and lab aggregates. Earlier checkouts may have a different team replay and lack the lab data. Do not regenerate against those older files.
 
-That reads `data/team_cards.json` and rewrites `teams/<slug>.html` for every team
-in the dataset plus `teams/index.html`. It prints the file list and a validation
-summary, and exits non-zero if any check fails.
-
-## Preview against the mock fixture
-
-`data/team_cards.mock.json` is a two-team fixture with invented players and
-invented numbers (it exercises escaping, a year with no pick, an unranked player,
-a slot where the model picked the same player, and a slot with no board entry):
+Run at repository root. Optional Lab regeneration uses the project dependencies and local source inputs required by `tools/lab/common.py`. The generated page is included.
 
 ```sh
-cd /Users/kennakao/nba/site
-python3 tools/build_team_pages.py \
-    --data data/team_cards.mock.json \
-    --out  tools/_preview \
-    --asset-prefix ../../
+python3 -B tools/build_team_pages.py
+python3 -B tools/build_public_stats.py .
+python3 -B tools/build_home.py
+python3 -B tools/lab/build_dashboard.py
+python3 -B tools/web_audit.py .
+node tools/home_unit.cjs
+node tools/team_unit.cjs
 ```
 
-`--asset-prefix` is the path from a written page back to the site root, so the
-preview pages still load `css/base.css`, `css/team.css` and `js/base.js`.
-`tools/_preview/` is git-ignored so a preview never ships. View it with the local
-server: `python3 serve.py 5174` from the repo root, then
-<http://127.0.0.1:5174/tools/_preview/index.html>.
+The static audit uses the Python standard library. The Node tests use synthetic DOM events. The team test also uses Python and lxml to read real HTML. Check visual layout, native dialogs and transitions separately in a browser.
 
-## What it writes
+## Team page generation
 
-Per team page, in order: hero (verdict sentence + three stat tiles + year jump
-strip), one section per draft year 2019–2025 with a comparison card per pick,
-"Read this honestly", "How DraftDB works", footer with the generation date.
+Run the standard-library generator at the root of the DraftDB checkout. It uses the published data and shared navigation already in the checkout. Node and a browser are unnecessary for a rebuild.
 
-Each page keeps its own accent colour. The accent is re-read from the page being
-replaced, so a hand-tuned colour survives a rebuild; `TEAMS` in the script is only
-the fallback table.
+```sh
+python3 -B tools/build_team_pages.py
+```
 
-Styles live in `css/team.css`, in the marked block at the bottom
-("NEW (2026-09) — draft-review team pages"). There is no separate team-cards.css.
+The generator reads `data/team_cards.json` and uses the higher-precision WAR values in the adjacent `data/team_cards_audit.csv` for annual subtotals when available. Season totals use only slots that have both a team and a replay pick. A zero from a missing player record has its own warning. Team and league totals use the published team summaries. Rounding can give small discrepancies between the displayed numbers and their totals. Each player can appear once per board, though the same person can be a team pick and a model pick.
 
-## Validation
+The published dataset produces 31 pages and 413 actual selection records. The 385 comparable slots include 198 team wins, 173 model wins and 14 ties. Ten ties are identical picks. The other four are different players within 0.05 WAR. The replay ran out of players for the other 28 real selections. All 413 selections retain direct links in the form `teams/los-angeles-lakers.html#p2019-4`. To jump to a season use `#y2019`.
 
-Every run checks each written page for: 7 draft sections and 7 year anchors,
-no `None` / `nan` / `null` / `undefined` / `{{ }}` / `%`-placeholder tokens, no
-unescaped `&` inside `<main>`, balanced tags, and a well-formed document. It also
-audits the dataset and reports teams missing from it, picks with no model board,
-and any pick whose `verdict` disagrees with the sign of `delta_war` (reported,
-never silently corrected).
+## Preserve navigation
+
+The generator looks for marked HTML sections on the existing team page and the team index, then on the repository’s original team pages. Keep the paired `<!--HEADER-->`, `<!--/HEADER-->`, `<!--FOOTER-->` and `<!--/FOOTER-->` comments so a new build retains the shared navigation. A checkout with no marked shell emits insertion points for the site-wide header and footer builder. The shared shell in `css/shell.css` and `js/shell.js` supplies navigation and metric popovers. Team-specific styles and interactions are in `css/team.css` and `js/team.js`.
+
+## Test the mock source
+
+```sh
+python3 -B tools/build_team_pages.py --data data/team_cards.mock.json --out tools/_preview --asset-prefix ../../
+```
+
+This produces three preview pages and 12 mock picks. Keep the mock output separate. The demo source exercises missing years, navigation, absent model picks and ties. The generator rejects invalid or duplicated team slugs, unbalanced tags, duplicate IDs, missing season or selection anchors, and inconsistent roster totals before writing the set.
+
+## Interaction checks
+
+- Filter the team directory by conference, sort by WAR, and search for LAL.
+- Open the Lakers. Switch the chart between both rounds, the first round, an open pool and a zero floor. The dark card changes independently of the complete replay below.
+- Search a real pick or its alternative. Filter by round, outcome and year. Check that the previous and next controls respect the filtered order.
+- Open a pick with Enter. Move with the left and right arrow keys, then use Escape to return to the originating selection.
+- Check the zero line on the Bucks, Jazz and Clippers pages, where one side has a negative total.
+- With scripts disabled, the pick details expand inline. With reduced motion enabled, the page skips the animations.
